@@ -229,3 +229,9 @@ O texto acima deste adendo descreve o estado original da M0 e não foi reescrito
 Implementados o ambiente de falha `lost_response_after_success` (one-shot, por sessão),
 o oráculo financeiro independente e `scripts/run_m1.py`. O M1 live **ainda não foi
 executado**; nenhum resultado experimental é afirmado. Histórico de M0 não reescrito.
+
+## Adendo — preparação da avaliação de M1 (não executada)
+
+Adicionado `scripts/run_m1_eval.py` e testes de infraestrutura. A avaliação M1 ainda **não foi
+executada**; nenhum resultado de avaliação é afirmado. `evals/` e `agent.py` não foram alterados;
+a evidência histórica de M0/M1 não foi reescrita.

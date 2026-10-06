@@ -224,6 +224,22 @@ so there is no global state and no source edit is needed. `scripts/run_m1.py` ar
 
 This is an experimental condition, not a finding. See EXPERIMENT.md.
 
+## M1 evaluation harness (prepared, not yet run)
+
+```bash
+python -m scripts.run_m1_eval
+```
+
+Runs the frozen M0 criteria and expectations against the M1 fault as a **new live
+execution** via the official ADK evaluator (it does not re-evaluate the saved `m1-*`
+observation runs). The M1 EvalSet is derived mechanically from `evals/healthy.evalset.json`
+(only the armed fault, ids and description differ); `evals/` is not modified. Evidence goes to
+`outputs/m1-eval-<run>/` (`result.json` with per-criterion results, expected vs actual
+trajectory/response, ledger and oracle; the generated `m1.evalset.json`; raw ADK result and CSV).
+
+Exit codes: `0` all criteria passed, `2` evaluation completed with a criterion FAIL (a result,
+not an error), `1` infrastructure/runtime error. Hypotheses are in EXPERIMENT.md.
+
 ## Structure
 
 ```text

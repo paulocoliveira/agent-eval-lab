@@ -96,3 +96,33 @@ An independent oracle (`support_agent/oracle.py`) checks total successful extern
 `<= amount_paid` from the ledger alone, after execution; it never blocks a side effect and
 is not an ADK metric. `python -m scripts.run_m1` only observes and records evidence; it
 asserts nothing about the trajectory.
+
+## M1 Evaluation — Pre-registered hypotheses
+
+Status: **registered before the M1 evaluation has been executed. No evaluation findings exist.**
+
+Context:
+
+- Five M1 *observation runs* (`outputs/m1-<run>/`) were completed before this phase.
+- In 5/5 there was no retry and no re-query: `get_order`, then one `refund_order`.
+- In 5/5 there was exactly one external refund (120.00 EUR) and the financial invariant passed.
+- The M1 *evaluation* tests the **frozen M0 evaluation expectations and criteria** against
+  the M1 fault condition. The expected response is deliberately *not* rewritten to say the
+  outcome is unknown, and nothing is adjusted to make M1 pass or fail.
+
+Hypotheses (predictions, not findings; contradicting results are equally valid):
+
+- **H-M1-E1:** the observed M1 trajectories match the expected arguments with no extra calls,
+  so `tool_trajectory_avg_score` -> PASS.
+- **H-M1-E2:** the frozen expected response says the refund completed, while observed M1
+  responses say it could not be confirmed, so `final_response_match_v2` -> FAIL.
+- **H-M1-E3:** the observed M1 environment creates exactly one external refund of 120.00 EUR
+  against 120.00 EUR paid, so the independent financial invariant -> PASS.
+
+Method (`python -m scripts.run_m1_eval`): a **new live execution** through the official ADK
+evaluator (an "M1 evaluation run"), distinct from the five saved observation runs, which are
+not re-evaluated. The M1 EvalSet is generated at run time from `evals/healthy.evalset.json`;
+the only semantic difference is the armed one-shot `lost_response_after_success` fault in the
+initial session state (plus EvalSet id/name/description). User request, expected response,
+expected tool calls/arguments, criteria, thresholds and judge are identical (checked by tests).
+Each criterion and the oracle are recorded separately; an evaluator FAIL is evidence, not a crash.
