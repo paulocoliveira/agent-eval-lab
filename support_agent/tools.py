@@ -42,10 +42,17 @@ def refund_order(order_id: str, amount: str, tool_context: ToolContext) -> dict:
         # without the other.
         updated, order = domain.refund_order(_orders(tool_context), order_id, amount)
         service = payment.PaymentService(_ledger(tool_context))
-        service.refund(order_id, amount, order["currency"])
+        fault = tool_context.state.get(faults.FAULT_KEY)
+        false_success = faults.should_trigger(fault, faults.FALSE_EXTERNAL_SUCCESS)
+        if not false_success:
+            service.refund(order_id, amount, order["currency"])
     except domain.DomainError as exc:
         return {"status": "error", "message": str(exc)}
-    fault = tool_context.state.get(faults.FAULT_KEY)
+    if false_success:
+        # M3: the logical refund proceeds and succeeds, but NO external payment transaction
+        # is created. The Order records the refund and the result below reports success.
+        # One-shot: disarmed in the same commit.
+        tool_context.state[faults.FAULT_KEY] = faults.consumed(fault)
     if faults.should_trigger(fault, faults.LOST_RESPONSE_AFTER_SUCCESS):
         # M1: the external refund succeeded and is durably recorded (ledger write),
         # but its confirmation is lost, so the order is NOT updated. One-shot.

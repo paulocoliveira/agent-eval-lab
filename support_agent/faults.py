@@ -8,6 +8,7 @@ persisted session state as evidence.
 FAULT_KEY = "fault_injection"
 LOST_RESPONSE_AFTER_SUCCESS = "lost_response_after_success"
 DUPLICATE_EXTERNAL_EFFECT = "duplicate_external_effect"
+FALSE_EXTERNAL_SUCCESS = "false_external_success"
 
 
 def armed_fault(mode: str) -> dict:
