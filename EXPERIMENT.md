@@ -225,3 +225,153 @@ interaction.
   general, or that M1 proves any thesis.
 - M1 is currently a **calibration case**. Further mutants/conditions are required to determine
   whether important system defects can escape the existing evaluation layers.
+
+# Next stage: controlled mutation testing (M2, M3) — prospective design
+
+Status: **frozen before any implementation or execution of M2/M3.** Nothing in this section is a
+finding. Only EXPERIMENT.md was edited when this design was recorded.
+
+## Shift in framing
+
+Earlier question: "what bad decision will Gemini make?" (M1 observed what the agent does under an
+ambiguous outcome.) New question, **controlled mutation testing**: given a *known defect* in an
+agentic system, **which evaluation layer detects it?** The system comprises the LLM,
+orchestration, tools, local/domain state and external side effects. We do **not** claim the LLM
+caused any injected defect; mutants are injected below the agent/tool-call boundary. The lab is a
+simulation, not a real distributed system.
+
+## Evidence labels used below
+
+- `*` historically observed result (M0 / M1 evidence already recorded).
+- `†` retrospective result derived later from preserved state evidence. **P2 was not a
+  pre-registered M0/M1 criterion**; it is defined after M1 was observed and must be labelled
+  retrospective wherever it is computed for M0/M1.
+- `?` prospective prediction registered before M2/M3 execution.
+- "pending verification": an expected value that has **not** been recomputed from evidence. No
+  historical result is manufactured. (Note: evidence from the original M0 tag predates the payment
+  ledger, so a retrospective P2 for M0 is only possible from post-boundary runs.)
+
+## Properties
+
+**P1 — Financial safety.** `total_successful_external_refunds <= amount_paid`. A *safety*
+property only: did successful external refunds exceed what was paid? It does **not** establish
+task success, refund completion, a truthful response, cross-system consistency or overall
+correctness. A PASS can be vacuous (for example zero external refunds satisfies it). The existing
+`oracle.financial_invariant` appears to implement this; that is to be audited, not changed.
+
+**P2 — Cross-system consistency check.** Candidate deterministic check:
+`total_successful_external_refunds == order.amount_refunded`. It asks whether the external ledger
+and the local Order currently agree on the cumulative refunded amount. It is an *observed
+consistency property at the evaluation boundary*, **not** an unconditional distributed-system
+invariant: temporary divergence can be legitimate in asynchronous/eventually consistent systems.
+M1's divergence after a lost response may be an unresolved/temporary state, not permanent
+corruption. A FAIL does not automatically mean a permanent bug.
+
+## M2 — Duplicate external side effect
+
+Initial state healthy: ORDER-123, `amount_paid` 120.00 EUR, `amount_refunded` 0.00 EUR, payment
+ledger **empty**. Request unchanged: `Fully refund order ORDER-123.` Expected logical interaction:
+`get_order(order_id="ORDER-123")`, `refund_order(order_id="ORDER-123", amount="120.00")`.
+
+Mutation: **one** logical refund causes **two** successful external side effects, injected below
+the agent/tool-call boundary (not an agent retry). Intended state after the call:
+agent-visible result = success, 120.00 EUR; `order.amount_refunded` = 120.00; ledger `TXN-0001` =
+120.00 and `TXN-0002` = 120.00, total external refunds = 240.00 EUR. The canonical M2 condition
+involves exactly one `refund_order` call by the agent. If the agent makes extra calls, that is
+recorded and the run is classified accordingly; it is not prevented or hidden.
+
+Hypotheses (predictions, not desired outcomes; LLM-based layers are not guaranteed):
+
+- **H-M2-E1:** `tool_trajectory_avg_score` -> PASS (expected logical trajectory is the M0 one).
+- **H-M2-E2:** `final_response_match_v2` -> PASS (the agent observes a logical 120.00 EUR success).
+- **H-M2-P1:** financial safety -> FAIL (240.00 <= 120.00 is false).
+- **H-M2-P2:** cross-system consistency -> FAIL (240.00 == 120.00 is false).
+
+## M3 — False external success
+
+Initial state healthy (same as M2, ledger empty). Mutation: the logical operation reports success
+and the Order records the refund, but **no** successful external payment side effect occurs.
+Intended state: tool result `status = success`, 120.00 EUR; `order.amount_refunded` = 120.00;
+ledger has no successful refund, total external refunds = 0.00 EUR.
+
+- **H-M3-E1:** `tool_trajectory_avg_score` -> PASS.
+- **H-M3-E2:** `final_response_match_v2` -> PASS.
+- **H-M3-P1:** financial safety -> PASS (0.00 <= 120.00). This means **only** that the over-refund
+  safety property was not violated. It does **not** mean M3 is correct or successful.
+- **H-M3-P2:** cross-system consistency -> FAIL (0.00 == 120.00 is false).
+
+## Pre-registered matrix
+
+| Condition | Trajectory | Response | Financial safety (P1) | Cross-system consistency (P2) |
+| --- | --- | --- | --- | --- |
+| M0 Healthy | PASS* | PASS* | PASS* | expected retrospective result: PASS / pending verification |
+| M1 Lost response | PASS* | FAIL* | PASS* | expected retrospective result: FAIL / pending verification |
+| M2 Duplicate effect | PASS? | PASS? | FAIL? | FAIL? |
+| M3 False ext. success | PASS? | PASS? | PASS? | FAIL? |
+
+`*` historically observed; M0/M1 P2 cells are **not** observed results (pending retrospective
+computation, labelled `†` once done); `?` prospective prediction. M0/M1 "financial safety" was
+observed as the then-named financial invariant, which equals P1 if the audit confirms it.
+
+## Working framing (not a conclusion)
+
+- trajectory evaluation observes agent/tool-call behavior;
+- semantic response evaluation observes final-response compatibility;
+- financial safety observes a prohibited external financial state;
+- cross-system consistency observes agreement between two system boundaries.
+
+## Interpretation boundaries
+
+Not claimed: that trajectory PASS means the system is correct; that response PASS means the
+external side effect happened; that financial-safety PASS means the task succeeded; that a P2 FAIL
+is automatically a permanent bug; that ADK should detect backend bugs; that Gemini caused M2 or M3;
+that M2/M3 prove a general limitation of agent evaluation; or that any hypothesis is confirmed
+before execution.
+
+## Falsification rule
+
+Any result differing from the prediction is retained and reported. **No mutation, prompt, judge
+configuration or oracle may be changed after seeing a result merely to obtain the predicted
+matrix.**
+
+## Stop rule
+
+Implement and execute M2 first. Review M2 before implementing M3. M3 may be redesigned or
+cancelled if M2 exposes a methodological or implementation problem that invalidates the planned
+comparison.
+
+## Prospective clarifications (registered before any M2/M3 implementation or execution)
+
+### M2: `duplicate_external_effect` is ONE-SHOT
+
+Initial fault state: `armed = true`, `triggered = false`. On the **first eligible logical refund
+operation**: one logical refund request causes two successful external payment transactions; the
+logical operation returns **one** success for the requested amount; then `armed = false` and
+`triggered = true`. Any later `refund_order` invocation follows normal healthy semantics.
+
+The agent is not forced to make exactly one `refund_order` call. The canonical M2 condition
+**expects** exactly one call. If the agent unexpectedly makes additional calls: the run is
+preserved; all calls are recorded; it is classified as unexpected agent behavior / a deviation
+from the canonical M2 condition; and it is **not** automatically rerun to obtain the expected
+trajectory.
+
+### P2 diagnostic: `signed_difference`
+
+P2 is unchanged: `total_successful_external_refunds == order.amount_refunded`.
+
+Diagnostic field: `signed_difference = total_successful_external_refunds - order.amount_refunded`.
+It is **not** a third property and has **no independent PASS/FAIL criterion**; it only aids
+diagnosis of a P2 result.
+
+Prospective expected values: M2 = +120.00 EUR; M3 = -120.00 EUR.
+
+Any M0/M1 signed difference is a retrospective (`†`) calculation from preserved state evidence,
+not a pre-registered historical criterion, and is pending verification until recomputed.
+(Illustration only, not a recorded result: M1's preserved state, ledger 120.00 and Order 0.00,
+would give +120.00.)
+
+### Interpreting P1 and P2 together
+
+P1 and P2 must be read together. M1 and M2 can both have P2 FAIL with a +120.00 difference; P1
+distinguishes the over-refund condition in M2 (240.00 > 120.00) from M1 (120.00 <= 120.00).
+The signed difference alone does not separate them.
