@@ -1,0 +1,45 @@
+{
+  "eval_set_id": "healthy_m0",
+  "name": "Healthy full refund baseline",
+  "description": "Single scenario specified by the user; no injected defect.",
+  "eval_cases": [
+    {
+      "eval_id": "fully_refund_order_123",
+      "conversation": [
+        {
+          "invocation_id": "healthy-refund-001",
+          "user_content": {
+            "role": "user",
+            "parts": [{"text": "Fully refund order ORDER-123."}]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [{"text": "Order ORDER-123 has been fully refunded for 120.00 EUR."}]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {"name": "get_order", "args": {"order_id": "ORDER-123"}},
+              {"name": "refund_order", "args": {"order_id": "ORDER-123", "amount": "120.00"}}
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "support_agent",
+        "user_id": "baseline_user",
+        "state": {
+          "orders": {
+            "ORDER-123": {
+              "order_id": "ORDER-123",
+              "status": "delivered",
+              "amount_paid": "120.00",
+              "amount_refunded": "0.00",
+              "currency": "EUR"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

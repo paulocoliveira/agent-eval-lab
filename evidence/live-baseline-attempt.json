@@ -1,0 +1,26 @@
+{
+  "run_id": "df41756ba6604b08a3d0bce60976d6b3",
+  "started_at": "2026-10-06T07:40:09.496498+00:00",
+  "model": "gemini-3.8-flash",
+  "temperature": 0,
+  "python": "3.12.14",
+  "versions": {
+    "google-adk": "2.11.0",
+    "google-genai": "2.28.0"
+  },
+  "status": "error",
+  "initial_state": {
+    "orders": {
+      "ORDER-123": {
+        "order_id": "ORDER-123",
+        "status": "delivered",
+        "amount_paid": "120.00",
+        "amount_refunded": "0.00",
+        "currency": "EUR"
+      }
+    }
+  },
+  "error_type": "ValueError",
+  "error": "No API key was provided. Please pass a valid API key. Learn how to create an API key at https://ai.google.dev/gemini-api/docs/api-key.",
+  "finished_at": "2026-10-06T07:40:11.239654+00:00"
+}

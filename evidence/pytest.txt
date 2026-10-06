@@ -1,0 +1,8 @@
+..................                                                       [100%]
+=============================== warnings summary ===============================
+tests/test_adk_integration.py::test_tools_expose_only_business_parameters
+  /workspace/scratch/4b2ea299b0ac/agent-eval-lab/tests/test_adk_integration.py:66: UserWarning: [EXPERIMENTAL] feature FeatureName.JSON_SCHEMA_FOR_FUNC_DECL is enabled.
+    declaration = FunctionTool(function)._get_declaration()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+18 passed, 1 warning in 1.44s

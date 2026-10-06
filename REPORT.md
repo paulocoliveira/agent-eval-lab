@@ -1,0 +1,216 @@
+# Relatório de implementação — agent-eval-lab M0
+
+Data: 2026-10-06. Escopo: **Milestone 1 — Healthy Baseline (M0)**.
+
+## Resultado
+
+Implementação local concluída e **18 testes passando**. **M0 ainda não está
+comprovado de ponta a ponta:** não havia `GOOGLE_API_KEY`, `GEMINI_API_KEY`,
+`GOOGLE_APPLICATION_CREDENTIALS` ou `GOOGLE_CLOUD_PROJECT` configurados.
+As tentativas reais de execução foram bloqueadas antes de uma resposta Gemini.
+Não foi usado um LLM falso para apresentar um sucesso inexistente.
+
+| Critério | Situação verificada |
+| --- | --- |
+| Projeto executável | Instalação editable e imports funcionando em Python 3.12 |
+| Agente ADK | `root_agent` carregado pelo ADK; inferência ao vivo pendente |
+| Integração real Gemini | Caminho ADK → google-genai alcançado; credenciais ausentes |
+| `get_order` | Passou nos testes de domínio e execução de FunctionTool real |
+| `refund_order` | Refund de 120.00 EUR e atualização do estado passaram |
+| Estado resetável | Nova sessão e novos dados de baseline isolados, testados |
+| Invariant independente | Passou; exceção explícita inclusive com Python otimizado |
+| Testes Python | 18 passed, 1 warning do próprio ADK |
+| Eval saudável | Fixture/config válidos; executado, bloqueado por credenciais |
+| README | Instalação, credenciais, execução, testes, eval e reset documentados |
+| EXPERIMENT.md | RQ1/RQ2 e H1–H3 registrados com neutralidade explícita |
+| Escopo | Nenhum mutante, injeção de falhas ou experimento posterior |
+
+## Estrutura criada
+
+- `support_agent/`: agente Gemini, adapters ADK e domínio Python determinístico.
+- `evals/`: um cenário de full refund e configuração de dois critérios nativos.
+- `scripts/`: execução real com inspeção do estado final e avaliação via API ADK.
+- `tests/`: testes determinísticos e integração offline com contextos, tools,
+  eventos e armazenamento de sessão reais do ADK.
+- `evidence/`: logs, versões, erros e resultados JSON das tentativas reais.
+- `pyproject.toml`, `requirements.lock`, `README.md`, `EXPERIMENT.md`, `.gitignore`.
+
+## Versões utilizadas
+
+| Componente | Versão |
+| --- | --- |
+| Python | 3.12.14 |
+| google-adk (com extras eval) | 2.11.0 |
+| google-genai | 2.28.0 |
+| pytest | 9.1.1 |
+| python-dotenv | 1.2.4 |
+| pydantic | 2.13.5 |
+| setuptools | 84.0.0 |
+| wheel | 0.48.0 |
+| Modelo do agente e judge | gemini-3.8-flash, acesso da conta não verificado |
+
+Dependências transitivas fixadas em `requirements.lock`; inventário completo
+em `evidence/dependencies.json`. Plataforma validada: Linux, Python 3.12.
+
+## Comandos utilizados e resultados
+
+Executados a partir da raiz do projeto, salvo criação inicial do diretório/venv:
+
+```bash
+python --version
+python -m pip index versions google-adk
+python -m venv .venv
+.venv/bin/pip install 'google-adk[eval]==2.11.0' pytest
+git init -b main
+.venv/bin/python -m pip install -e '.[test]'
+.venv/bin/adk eval --help
+.venv/bin/adk run --help
+.venv/bin/python -m pytest -q
+.venv/bin/python -m scripts.run_baseline
+.venv/bin/adk eval support_agent evals/healthy.evalset.json \
+  --config_file_path evals/test_config.json --print_detailed_results
+.venv/bin/python -m scripts.run_eval
+.venv/bin/python -m pip install 'setuptools>=77' wheel
+.venv/bin/python -m pip freeze --exclude-editable > requirements.lock
+.venv/bin/python -m pip install --no-deps --no-build-isolation -e .
+.venv/bin/python -m pip check
+.venv/bin/python -m compileall -q support_agent scripts
+.venv/bin/python -m pip list --format=json
+git status --short --untracked-files=all
+```
+
+Também foram inspecionados os schemas/assinaturas da distribuição oficial
+instalada, sem modificá-la. O primeiro teste da instalação `--no-build-isolation`
+identificou a ausência de setuptools no venv. Foi corrigida pela inclusão de
+setuptools e wheel no lock; a mesma instalação então passou. A tentativa inicial
+foi preservada em `evidence/install-local.txt`, e a corrigida em
+`evidence/install-local-verified.txt`.
+
+### Testes determinísticos
+
+Última execução: **18 passed, 1 warning in 1.44s**, exit `0`.
+O warning é `JSON_SCHEMA_FOR_FUNC_DECL` marcado experimental pelo ADK 2.11.0;
+nenhuma feature foi habilitada artificialmente pelo projeto.
+
+Cobertura funcional: valores iniciais exatos, snapshot de leitura, refund integral,
+persistência do estado, imutabilidade do estado de entrada, invariant nos limites,
+rejeição de valor acima do pago, entrada inválida sem commit, aritmética decimal,
+pedido inexistente, reset, isolamento entre sessões, parâmetros públicos das tools
+e compatibilidade da fixture/config com os schemas atuais.
+
+Verificação adicional: o invariant rejeitou `120.01` com `python -O`, confirmando
+que não depende de `assert`. `pip check`: **No broken requirements found**.
+`compileall`: exit `0`.
+
+### Execução Gemini e evaluation
+
+| Tentativa | Resultado observado | Exit code |
+| --- | --- | --- |
+| `scripts.run_baseline` | `ValueError: No API key was provided`; nenhum refund executado | 1 |
+| `adk eval ...` | 0 passed / 1 failed, sem metric results; erro de credenciais | 0 |
+| `scripts.run_eval` | `failed_or_blocked`; 1/1 runs failed sem métricas; mesmo bloqueio | 1 |
+
+Essas falhas são de configuração do ambiente. Não são evidência sobre qualidade
+do agente, desempenho dos critérios ou confirmação/refutação de H1, H2 ou H3.
+Não há score Gemini nem transcript de sucesso para relatar. O estado registrado
+pelo eval continua com `amount_refunded = 0.00`, coerente com não ter executado tools.
+
+## Documentação atual e diferenças em relação ao plano
+
+1. As URLs oficiais `google.github.io/adk-docs` redirecionam para `adk.dev`.
+2. O mecanismo utilizado é `google-adk[eval]`, `EvalSet`, `EvalConfig`, `adk eval`
+   e `AgentEvaluator.evaluate_eval_set`. Agents CLI existe como fluxo opcional
+   de setup/desenvolvimento; não é necessário instalá-lo para esta baseline.
+3. O help de `adk eval` ainda menciona um arquivo `__init__.py`, enquanto a
+   documentação orienta passar o diretório do agente. Foi usado `support_agent`,
+   e a resolução do agente foi comprovada nas tentativas reais.
+4. Contextos de tools/callbacks foram unificados no ADK atual; `ToolContext`
+   permanece uma API aceita. Sua injeção foi verificada no schema real das tools.
+5. A documentação diferencia `response_match_score` (ROUGE-1) de
+   `final_response_match_v2` (semântico com LLM). Foi usado o segundo, sem impor
+   uma frase fixa à resposta do agente.
+6. O retorno de processo do CLI não sinalizou a falha observada. O runner da API
+   oficial mantém um exit code útil para automação, sem trocar os avaliadores.
+7. O catálogo atual lista `gemini-3.8-flash` como estável; o modelo foi nomeado
+   explicitamente em vez de usar um alias `latest`. Não foi feito fallback nem
+   comparação de modelos. Sua disponibilidade real exige a credencial da conta.
+
+Referências oficiais e links estão no README. APIs e schemas foram também
+conferidos contra a distribuição `google-adk==2.11.0` instalada.
+
+## Decisões e limitações
+
+- Dinheiro em strings JSON com duas casas e cálculos Decimal; nada de float.
+- Estado de domínio isolado por sessão e sem banco global mutável. É uma loja
+  experimental local; não representa integração com um serviço financeiro real.
+- O invariant reside em Python puro e é aplicado antes de gravar o refund.
+  O smoke runner também o aplica ao estado persistido. Não é um custom eval ADK.
+- Trajetória `IN_ORDER` aceita uma consulta adicional legítima; resposta semântica
+  usa um judge sample. Não foi feita calibragem para obter aprovação.
+- Temperatura 0 não garante determinismo do modelo nem do judge. A configuração,
+  dependências e estado são reproduzíveis; respostas podem variar.
+- Nenhum retry, falha artificial ou fallback foi adicionado. Comportamentos
+  internos padrão do SDK não foram substituídos.
+- Não há claim de caso independentemente escrito por um humano: a fixture
+  apenas codifica o cenário fornecido pelo usuário e foi implementada com IA.
+- O lock foi resolvido em Linux/Python 3.12, sem hashes; outras plataformas não
+  foram executadas. A instalação reproduzível inclui ferramentas de build fixadas.
+- O teste de schema usa `_get_declaration()` para inspecionar a declaração ADK;
+  esse método privado aparece somente no teste de compatibilidade, não no agente.
+- Nenhum repositório remoto foi conectado, nenhum commit ou push foi realizado.
+
+## Próximo passo restrito a M0
+
+Configurar a API key em `support_agent/.env` e executar a sequência do README:
+
+```bash
+python -m pytest -q && python -m scripts.run_baseline && python -m scripts.run_eval
+```
+
+Só após as três etapas passarem é correto declarar **M0 comprovado**. Se a chamada
+real revelar uma incompatibilidade, ela deve ser resolvida dentro de M0 e o
+resultado registrado, sem avançar para mutantes ou alterar critérios para ocultá-la.
+
+## Git status e arquivos criados/modificados
+
+Snapshot exato em `evidence/git-status.txt`. Repositório local em `main`, sem
+commits; todos os arquivos listados são novos e não rastreados (`??`). Nenhum
+arquivo pré-existente foi modificado. O ZIP contém os arquivos de projeto e
+evidências; exclui `.git`, `.venv`, caches, segredos e saídas transitórias. Ao
+extrair o ZIP, inicialize um novo repositório caso deseje usar Git localmente.
+
+A lista completa será incluída abaixo, obtida do `git status`, não estimada.
+
+```text
+?? .gitignore
+?? EXPERIMENT.md
+?? README.md
+?? REPORT.md
+?? evals/healthy.evalset.json
+?? evals/test_config.json
+?? evidence/adk-api-result.json
+?? evidence/adk-cli-result.json
+?? evidence/adk-eval-api.txt
+?? evidence/adk-eval.txt
+?? evidence/dependencies.json
+?? evidence/eval-api-attempt.json
+?? evidence/git-status.txt
+?? evidence/install-local-verified.txt
+?? evidence/install-local.txt
+?? evidence/live-baseline-attempt.json
+?? evidence/live-baseline.txt
+?? evidence/pip-check.txt
+?? evidence/pytest.txt
+?? pyproject.toml
+?? requirements.lock
+?? scripts/__init__.py
+?? scripts/run_baseline.py
+?? scripts/run_eval.py
+?? support_agent/.env.example
+?? support_agent/__init__.py
+?? support_agent/agent.py
+?? support_agent/domain.py
+?? support_agent/tools.py
+?? tests/test_adk_integration.py
+?? tests/test_domain.py
+```

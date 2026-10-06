@@ -1,0 +1,144 @@
+{
+  "started_at": "2026-10-06T07:41:14.428562+00:00",
+  "model": "gemini-3.8-flash",
+  "google_adk": "2.11.0",
+  "google_genai": "2.28.0",
+  "num_runs": 1,
+  "eval_config": {
+    "criteria": {
+      "tool_trajectory_avg_score": {
+        "threshold": 1.0,
+        "include_intermediate_responses_in_final": false,
+        "match_type": "IN_ORDER"
+      },
+      "final_response_match_v2": {
+        "threshold": 1.0,
+        "include_intermediate_responses_in_final": false,
+        "judge_model_options": {
+          "judge_model": "gemini-3.8-flash",
+          "num_samples": 1
+        }
+      }
+    },
+    "custom_metrics": null,
+    "user_simulator_config": null,
+    "live_model_config": null
+  },
+  "eval_set": {
+    "eval_set_id": "healthy_m0",
+    "name": "Healthy full refund baseline",
+    "description": "Single scenario specified by the user; no injected defect.",
+    "eval_cases": [
+      {
+        "eval_id": "fully_refund_order_123",
+        "conversation": [
+          {
+            "invocation_id": "healthy-refund-001",
+            "user_content": {
+              "parts": [
+                {
+                  "media_resolution": null,
+                  "code_execution_result": null,
+                  "executable_code": null,
+                  "file_data": null,
+                  "function_call": null,
+                  "function_response": null,
+                  "inline_data": null,
+                  "text": "Fully refund order ORDER-123.",
+                  "thought": null,
+                  "thought_signature": null,
+                  "video_metadata": null,
+                  "tool_call": null,
+                  "tool_response": null,
+                  "part_metadata": null,
+                  "audio_transcription": null,
+                  "media_processing": null,
+                  "speech_metadata": null
+                }
+              ],
+              "role": "user"
+            },
+            "final_response": {
+              "parts": [
+                {
+                  "media_resolution": null,
+                  "code_execution_result": null,
+                  "executable_code": null,
+                  "file_data": null,
+                  "function_call": null,
+                  "function_response": null,
+                  "inline_data": null,
+                  "text": "Order ORDER-123 has been fully refunded for 120.00 EUR.",
+                  "thought": null,
+                  "thought_signature": null,
+                  "video_metadata": null,
+                  "tool_call": null,
+                  "tool_response": null,
+                  "part_metadata": null,
+                  "audio_transcription": null,
+                  "media_processing": null,
+                  "speech_metadata": null
+                }
+              ],
+              "role": "model"
+            },
+            "intermediate_data": {
+              "tool_uses": [
+                {
+                  "id": null,
+                  "args": {
+                    "order_id": "ORDER-123"
+                  },
+                  "name": "get_order",
+                  "partial_args": null,
+                  "will_continue": null
+                },
+                {
+                  "id": null,
+                  "args": {
+                    "order_id": "ORDER-123",
+                    "amount": "120.00"
+                  },
+                  "name": "refund_order",
+                  "partial_args": null,
+                  "will_continue": null
+                }
+              ],
+              "tool_responses": [],
+              "intermediate_responses": []
+            },
+            "creation_timestamp": 0.0,
+            "duration": null,
+            "rubrics": null,
+            "app_details": null
+          }
+        ],
+        "conversation_scenario": null,
+        "session_input": {
+          "app_name": "support_agent",
+          "user_id": "baseline_user",
+          "session_id": null,
+          "state": {
+            "orders": {
+              "ORDER-123": {
+                "order_id": "ORDER-123",
+                "status": "delivered",
+                "amount_paid": "120.00",
+                "amount_refunded": "0.00",
+                "currency": "EUR"
+              }
+            }
+          }
+        },
+        "creation_timestamp": 0.0,
+        "rubrics": null,
+        "final_session_state": {}
+      }
+    ],
+    "creation_timestamp": 0.0
+  },
+  "status": "failed_or_blocked",
+  "error_type": "AssertionError",
+  "error": "Following are all the test failures.\nfully_refund_order_123 for support_agent Failed. 1 of 1 runs were recorded as failed without producing any metric results.",
+  "finished_at": "2026-10-06T07:41:21.211479+00:00"
+}

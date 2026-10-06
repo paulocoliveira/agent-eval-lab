@@ -1,0 +1,44 @@
+"""Thin ADK adapters: business logic and its invariant live in domain.py."""
+
+from google.adk.tools import ToolContext
+
+from . import domain
+
+
+def _orders(tool_context: ToolContext) -> dict:
+    if domain.ORDERS_KEY not in tool_context.state:
+        tool_context.state[domain.ORDERS_KEY] = domain.initial_orders()
+    return tool_context.state[domain.ORDERS_KEY]
+
+
+def get_order(order_id: str, tool_context: ToolContext) -> dict:
+    """Look up the current order, including paid/refunded amounts and currency.
+
+    Args:
+        order_id: Identifier of the order to look up.
+    """
+    try:
+        return {"status": "success", "order": domain.get_order(_orders(tool_context), order_id)}
+    except domain.DomainError as exc:
+        return {"status": "error", "message": str(exc)}
+
+
+def refund_order(order_id: str, amount: str, tool_context: ToolContext) -> dict:
+    """Refund an amount in the order's currency and return the updated order.
+
+    Args:
+        order_id: Identifier of the order to refund.
+        amount: Positive decimal string with two fractional digits, e.g. "25.00".
+    """
+    try:
+        updated, order = domain.refund_order(_orders(tool_context), order_id, amount)
+    except domain.DomainError as exc:
+        return {"status": "error", "message": str(exc)}
+    # Reassign the entire JSON-compatible value so ADK records state_delta.
+    tool_context.state[domain.ORDERS_KEY] = updated
+    return {
+        "status": "success",
+        "refunded_amount": format(domain.money(amount), ".2f"),
+        "currency": order["currency"],
+        "order": order,
+    }

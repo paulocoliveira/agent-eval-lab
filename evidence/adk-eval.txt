@@ -1,0 +1,314 @@
+/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/dependencies/vertexai.py:19: UserWarning: The `vertexai.preview.rag` module is deprecated and will be removed in a future version. Please migrate to the `agentplatform` client. For example:
+
+    import agentplatform
+
+    client = agentplatform.Client(project="your-project", location="us-central1")
+    client.rag.create_corpus(...)
+
+  from vertexai.preview import rag as rag
+/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/evaluation/metric_evaluator_registry.py:285: UserWarning: [EXPERIMENTAL] MetricEvaluatorRegistry: This feature is experimental and may change or be removed in future versions without notice. It may introduce breaking changes at any time.
+  return MetricEvaluatorRegistry()
+/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/cli/cli_tools_click.py:1490: UserWarning: [EXPERIMENTAL] UserSimulatorProvider: This feature is experimental and may change or be removed in future versions without notice. It may introduce breaking changes at any time.
+  user_simulator_provider = UserSimulatorProvider(
+/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/cli/cli_tools_click.py:1497: UserWarning: [EXPERIMENTAL] LocalEvalService: This feature is experimental and may change or be removed in future versions without notice. It may introduce breaking changes at any time.
+  eval_service = LocalEvalService(
+/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/evaluation/simulation/user_simulator_provider.py:169: UserWarning: [EXPERIMENTAL] StaticUserSimulator: This feature is experimental and may change or be removed in future versions without notice. It may introduce breaking changes at any time.
+  static_simulator = StaticUserSimulator(
+/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/evaluation/simulation/static_user_simulator.py:39: UserWarning: [EXPERIMENTAL] UserSimulator: This feature is experimental and may change or be removed in future versions without notice. It may introduce breaking changes at any time.
+  super().__init__(
+2026-10-06 09:40:15,131 - INFO - plugin_manager.py:121 - Plugin 'request_intercepter_plugin' registered.
+2026-10-06 09:40:15,131 - INFO - plugin_manager.py:121 - Plugin 'ensure_retry_options' registered.
+/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/llm_request.py:306: UserWarning: [EXPERIMENTAL] feature FeatureName.JSON_SCHEMA_FOR_FUNC_DECL is enabled.
+  declaration = tool._get_declaration()
+2026-10-06 09:40:16,620 - ERROR - _node_runner.py:164 - Node execution failed with exception
+Traceback (most recent call last):
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner.py", line 138, in run
+    await self._execute_node(ctx, node_input)
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner.py", line 307, in _execute_node
+    await self._run_node_loop(ctx, node_input)
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner.py", line 321, in _run_node_loop
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_base_node.py", line 190, in run
+    async for item in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/llm_agent.py", line 683, in _run_impl
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_llm_agent_wrapper.py", line 494, in run_llm_agent_as_node
+    async for event in run_iter:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/base_agent.py", line 328, in run_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/base_agent.py", line 422, in _run_with_lifecycle
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_runner_utils.py", line 42, in _with_caller_context
+    async for item in a:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/base_agent.py", line 392, in _run
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/llm_agent.py", line 632, in _run_async_impl
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 333, in run_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 415, in _run_one_step_async
+    async for llm_response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 607, in _call_llm_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_model_call.py", line 309, in call_llm_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_runner_utils.py", line 42, in _with_caller_context
+    async for item in a:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_model_call.py", line 273, in _call_llm_with_tracing
+    async for llm_response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 657, in _run_and_handle_error
+    async for response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_finalizer.py", line 385, in run_and_handle_error
+    raise model_error
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_finalizer.py", line 358, in run_and_handle_error
+    async for llm_response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 240, in generate_content_async
+    await self._preprocess_request(llm_request)
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 660, in _preprocess_request
+    if self._api_backend == GoogleLLMVariant.GEMINI_API:
+       ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/functools.py", line 998, in __get__
+    val = self.func(instance)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 467, in _api_backend
+    if self.api_client.vertexai
+       ^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 203, in __get__
+    return per_loop_value(
+           ^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 164, in per_loop_value
+    return cache.get(build)
+           ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 131, in get
+    built = build()
+            ^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 204, in <lambda>
+    instance, f'_per_loop_{self.attrname}', lambda: self.func(instance)
+                                                    ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 461, in api_client
+    return Client(**kwargs)
+           ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/genai/client.py", line 422, in __init__
+    self._api_client = self._get_api_client(
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/genai/client.py", line 477, in _get_api_client
+    return BaseApiClient(
+           ^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/genai/_api_client.py", line 834, in __init__
+    raise ValueError(
+ValueError: No API key was provided. Please pass a valid API key. Learn how to create an API key at https://ai.google.dev/gemini-api/docs/api-key.
+2026-10-06 09:40:16,623 - ERROR - runners.py:888 - Root node support_agent failed.
+Traceback (most recent call last):
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner_utils.py", line 250, in _drive_root_node
+    await root_ctx._run_node_internal(  # pylint: disable=protected-access
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/context.py", line 515, in _run_node_internal
+    return await _dynamic_node_scheduler.run_node_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_dynamic_node_scheduler.py", line 740, in run_node_internal
+    raise DynamicNodeFailError(
+google.adk.workflow._errors.DynamicNodeFailError: Dynamic node support_agent failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/runners.py", line 877, in _cleanup_root_task
+    await task
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner_utils.py", line 259, in _drive_root_node
+    raise e.error
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner.py", line 138, in run
+    await self._execute_node(ctx, node_input)
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner.py", line 307, in _execute_node
+    await self._run_node_loop(ctx, node_input)
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner.py", line 321, in _run_node_loop
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_base_node.py", line 190, in run
+    async for item in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/llm_agent.py", line 683, in _run_impl
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_llm_agent_wrapper.py", line 494, in run_llm_agent_as_node
+    async for event in run_iter:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/base_agent.py", line 328, in run_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/base_agent.py", line 422, in _run_with_lifecycle
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_runner_utils.py", line 42, in _with_caller_context
+    async for item in a:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/base_agent.py", line 392, in _run
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/llm_agent.py", line 632, in _run_async_impl
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 333, in run_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 415, in _run_one_step_async
+    async for llm_response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 607, in _call_llm_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_model_call.py", line 309, in call_llm_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_runner_utils.py", line 42, in _with_caller_context
+    async for item in a:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_model_call.py", line 273, in _call_llm_with_tracing
+    async for llm_response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 657, in _run_and_handle_error
+    async for response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_finalizer.py", line 385, in run_and_handle_error
+    raise model_error
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_finalizer.py", line 358, in run_and_handle_error
+    async for llm_response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 240, in generate_content_async
+    await self._preprocess_request(llm_request)
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 660, in _preprocess_request
+    if self._api_backend == GoogleLLMVariant.GEMINI_API:
+       ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/functools.py", line 998, in __get__
+    val = self.func(instance)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 467, in _api_backend
+    if self.api_client.vertexai
+       ^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 203, in __get__
+    return per_loop_value(
+           ^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 164, in per_loop_value
+    return cache.get(build)
+           ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 131, in get
+    built = build()
+            ^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 204, in <lambda>
+    instance, f'_per_loop_{self.attrname}', lambda: self.func(instance)
+                                                    ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 461, in api_client
+    return Client(**kwargs)
+           ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/genai/client.py", line 422, in __init__
+    self._api_client = self._get_api_client(
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/genai/client.py", line 477, in _get_api_client
+    return BaseApiClient(
+           ^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/genai/_api_client.py", line 834, in __init__
+    raise ValueError(
+ValueError: No API key was provided. Please pass a valid API key. Learn how to create an API key at https://ai.google.dev/gemini-api/docs/api-key.
+2026-10-06 09:40:16,625 - INFO - runners.py:2310 - Closing runner...
+2026-10-06 09:40:16,625 - INFO - runners.py:2323 - Runner closed.
+2026-10-06 09:40:16,625 - ERROR - local_eval_service.py:633 - Inference failed for eval case `fully_refund_order_123` with error No API key was provided. Please pass a valid API key. Learn how to create an API key at https://ai.google.dev/gemini-api/docs/api-key..
+Traceback (most recent call last):
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner_utils.py", line 250, in _drive_root_node
+    await root_ctx._run_node_internal(  # pylint: disable=protected-access
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/context.py", line 515, in _run_node_internal
+    return await _dynamic_node_scheduler.run_node_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_dynamic_node_scheduler.py", line 740, in run_node_internal
+    raise DynamicNodeFailError(
+google.adk.workflow._errors.DynamicNodeFailError: Dynamic node support_agent failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/evaluation/local_eval_service.py", line 612, in _perform_inference_single_eval_item
+    await EvaluationGenerator._generate_inferences_from_root_agent(
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/evaluation/evaluation_generator.py", line 947, in _generate_inferences_from_root_agent
+    async for (
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/evaluation/evaluation_generator.py", line 688, in _generate_inferences_for_single_user_invocation
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/runners.py", line 1240, in run_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/runners.py", line 590, in _run_node_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner_utils.py", line 357, in run_node_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_runner_utils.py", line 42, in _with_caller_context
+    async for item in a:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner_utils.py", line 283, in _run
+    await runner._cleanup_root_task(  # pylint: disable=protected-access
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/runners.py", line 877, in _cleanup_root_task
+    await task
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner_utils.py", line 259, in _drive_root_node
+    raise e.error
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner.py", line 138, in run
+    await self._execute_node(ctx, node_input)
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner.py", line 307, in _execute_node
+    await self._run_node_loop(ctx, node_input)
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_node_runner.py", line 321, in _run_node_loop
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_base_node.py", line 190, in run
+    async for item in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/llm_agent.py", line 683, in _run_impl
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/workflow/_llm_agent_wrapper.py", line 494, in run_llm_agent_as_node
+    async for event in run_iter:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/base_agent.py", line 328, in run_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/base_agent.py", line 422, in _run_with_lifecycle
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_runner_utils.py", line 42, in _with_caller_context
+    async for item in a:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/base_agent.py", line 392, in _run
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/agents/llm_agent.py", line 632, in _run_async_impl
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 333, in run_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 415, in _run_one_step_async
+    async for llm_response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 607, in _call_llm_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_model_call.py", line 309, in call_llm_async
+    async for event in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_runner_utils.py", line 42, in _with_caller_context
+    async for item in a:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_model_call.py", line 273, in _call_llm_with_tracing
+    async for llm_response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/base_llm_flow.py", line 657, in _run_and_handle_error
+    async for response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_finalizer.py", line 385, in run_and_handle_error
+    raise model_error
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/flows/llm_flows/core/_finalizer.py", line 358, in run_and_handle_error
+    async for llm_response in agen:
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 240, in generate_content_async
+    await self._preprocess_request(llm_request)
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 660, in _preprocess_request
+    if self._api_backend == GoogleLLMVariant.GEMINI_API:
+       ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/functools.py", line 998, in __get__
+    val = self.func(instance)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 467, in _api_backend
+    if self.api_client.vertexai
+       ^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 203, in __get__
+    return per_loop_value(
+           ^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 164, in per_loop_value
+    return cache.get(build)
+           ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 131, in get
+    built = build()
+            ^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/utils/_event_loop_cache.py", line 204, in <lambda>
+    instance, f'_per_loop_{self.attrname}', lambda: self.func(instance)
+                                                    ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/adk/models/google_llm.py", line 461, in api_client
+    return Client(**kwargs)
+           ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/genai/client.py", line 422, in __init__
+    self._api_client = self._get_api_client(
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/genai/client.py", line 477, in _get_api_client
+    return BaseApiClient(
+           ^^^^^^^^^^^^^^
+  File "/workspace/scratch/4b2ea299b0ac/agent-eval-lab/.venv/lib/python3.12/site-packages/google/genai/_api_client.py", line 834, in __init__
+    raise ValueError(
+ValueError: No API key was provided. Please pass a valid API key. Learn how to create an API key at https://ai.google.dev/gemini-api/docs/api-key.
+2026-10-06 09:40:16,629 - INFO - local_eval_set_results_manager.py:67 - Writing eval result to file: /workspace/scratch/4b2ea299b0ac/agent-eval-lab/support_agent/.adk/eval_history/support_agent_healthy_m0_1791272416.629032.evalset_result.json
+Using evaluation criteria: criteria={'tool_trajectory_avg_score': BaseCriterion(threshold=1.0, include_intermediate_responses_in_final=False, match_type='IN_ORDER'), 'final_response_match_v2': BaseCriterion(threshold=1.0, include_intermediate_responses_in_final=False, judge_model_options={'judge_model': 'gemini-3.8-flash', 'num_samples': 1})} custom_metrics=None user_simulator_config=None live_model_config=None
+*********************************************************************
+Eval Run Summary
+healthy_m0:
+  Tests passed: 0
+  Tests failed: 1
+********************************************************************
+Eval Set Id: healthy_m0
+Eval Id: fully_refund_order_123
+Overall Eval Status: FAILED

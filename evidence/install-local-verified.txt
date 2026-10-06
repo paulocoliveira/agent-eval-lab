@@ -1,0 +1,20 @@
+Obtaining file:///workspace/scratch/4b2ea299b0ac/agent-eval-lab
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: agent-eval-lab
+  Building editable for agent-eval-lab (pyproject.toml): started
+  Building editable for agent-eval-lab (pyproject.toml): finished with status 'done'
+  Created wheel for agent-eval-lab: filename=agent_eval_lab-0.1.0-0.editable-py3-none-any.whl size=2909 sha256=03abb146a154a621aa6525abb522a5a2bf03d95a77e10fd51bbe966672aaae23
+  Stored in directory: /tmp/pip-ephem-wheel-cache-lzha2ari/wheels/a8/c0/46/a4f2fb11a62e182229e95cce1d436d76ab68e42fd92cc9a379
+Successfully built agent-eval-lab
+Installing collected packages: agent-eval-lab
+  Attempting uninstall: agent-eval-lab
+    Found existing installation: agent-eval-lab 0.1.0
+    Uninstalling agent-eval-lab-0.1.0:
+      Successfully uninstalled agent-eval-lab-0.1.0
+Successfully installed agent-eval-lab-0.1.0
+
+[notice] A new release of pip is available: 25.0.1 -> 26.2.1
+[notice] To update, run: python -m pip install --upgrade pip
