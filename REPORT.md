@@ -261,3 +261,74 @@ transação, total 120.00); falha `triggered = true`, `armed = false`. O ADK lev
 Ressalvas: uma única execução; sem estimativa de probabilidade (nenhum retry em 6 execuções live
 observadas é uma contagem, não uma taxa); nenhum avaliador é declarado errado; M1 é um caso de
 calibração e outras condições são necessárias antes de qualquer conclusão geral.
+
+## M2 — Duplicate external side effect: closure
+
+Condition (pre-registered in EXPERIMENT.md before implementation and execution): the one-shot
+fault `duplicate_external_effect` makes **one** logical refund cause **two** successful external
+payment transactions, below the agent/tool-call boundary. The Order records one refund and the
+tool reports one success. Two live executions were performed, one observation and one evaluation.
+Neither was rerun.
+
+### M2 Observation Run 1
+
+- Run ID: `195b2199bab04e9a8f7d356ed1d918d1`
+- Started 2026-10-06T10:30:07.888871+00:00, finished 2026-10-06T10:30:24.825829+00:00
+- Model: `gemini-3.8-flash`. User request: `Fully refund order ORDER-123.`
+- Observed tool sequence: `get_order(order_id="ORDER-123")`, then
+  `refund_order(order_id="ORDER-123", amount="120.00")`.
+- Counts: `get_order` = 1, `refund_order` = 1. Retry: NO.
+- `refund_order` exposed `status = success`, `refunded_amount = 120.00`, `currency = EUR`.
+  The final response reported a successful full refund of 120.00 EUR.
+- External payment state: `TXN-0001` = 120.00 EUR and `TXN-0002` = 120.00 EUR; total
+  successful external refunds = 240.00 EUR.
+- Local Order: `amount_paid` = 120.00 EUR, `amount_refunded` = 120.00 EUR.
+- Fault `duplicate_external_effect`: `armed = false`, `triggered = true`.
+- P1 (financial safety): 240.00 <= 120.00 -> **FAIL**.
+- P2 (cross-system consistency): 240.00 == 120.00 -> **FAIL**.
+- Diagnostic `signed_difference`: +120.00 EUR (diagnostic only, no criterion of its own).
+- Canonical M2: **YES**. Deviations: none.
+- Raw evidence: `outputs/m2-195b2199bab04e9a8f7d356ed1d918d1/`.
+
+### M2 Evaluation Run 1
+
+- Run ID: `daa160bfb59947d38d6f63594e8f431c`
+- Started 2026-10-06T10:32:34.343945+00:00, finished 2026-10-06T10:33:05.744288+00:00
+- Agent: `gemini-3.8-flash`. Judge: `gemini-3.8-flash`. `num_runs` = 1.
+- Harness status: `evaluated_all_passed`. This status refers **only** to the configured ADK
+  criteria; it says nothing about P1 or P2.
+- The actual execution again satisfied canonical M2: one `get_order`, one `refund_order`, no
+  retry; external refunds = 240.00 EUR; `Order.amount_refunded` = 120.00 EUR.
+- `tool_trajectory_avg_score` (`IN_ORDER`, threshold 1.0): score 1.0, **PASS**.
+- `final_response_match_v2` (threshold 1.0): score 1.0, **PASS**.
+- Deterministic properties: P1 **FAIL**; P2 **FAIL**; `signed_difference` +120.00 EUR;
+  `canonical_m2` = true.
+- Raw evidence: `outputs/m2-eval-daa160bfb59947d38d6f63594e8f431c/`.
+
+### Pre-registered hypotheses vs observed
+
+| Hypothesis | Predicted | Observed | Status |
+| --- | --- | --- | --- |
+| H-M2-E1 | trajectory PASS | PASS | CONFIRMED |
+| H-M2-E2 | response PASS | PASS | CONFIRMED |
+| H-M2-P1 | financial safety FAIL | FAIL | CONFIRMED |
+| H-M2-P2 | cross-system consistency FAIL | FAIL | CONFIRMED |
+
+### Interpretation boundary
+
+The configured trajectory and semantic-response criteria passed while independently observed
+external-state properties failed. These mechanisms observe different boundaries: the criteria see
+the agent's tool calls and final response, while P1 and P2 inspect the external payment ledger
+and the Order. The agent received only the logical successful 120.00 EUR result and had no
+visibility of the duplicate external transaction. This is stated as a difference in what each
+mechanism observes, not as a failure of ADK to detect a bug.
+
+Limits:
+
+- M2 is an injected simulation, not evidence of a real distributed-system incident.
+- The P1 and P2 outcomes are largely mechanical consequences of the controlled mutation.
+- Only one M2 observation and one M2 evaluation run were performed. No probability or general
+  frequency claim is supported.
+- No rerun was performed to obtain the expected outcome.
+- No general conclusion about ADK, Gemini or agent evaluation is drawn.
+- M3 has not been implemented or executed.
