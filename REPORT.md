@@ -214,3 +214,12 @@ A lista completa será incluída abaixo, obtida do `git status`, não estimada.
 ?? tests/test_adk_integration.py
 ?? tests/test_domain.py
 ```
+
+## Adendo — fronteira de pagamento (refatoração estrutural, não é M1)
+
+Adicionado `support_agent/payment.py` (`RefundTransaction`, `PaymentService`, ledger
+em `state["payments"]`); `refund_order` delega o efeito colateral a ele. Pedido e
+ledger são confirmados juntos (decisão determinística de M0). Sem injeção de falhas,
+sem retry, sem mutante; isto por si só **não** é M1. O comportamento observável da
+baseline M0 deve permanecer idêntico. Nenhuma conclusão experimental é afirmada.
+O texto acima deste adendo descreve o estado original da M0 e não foi reescrito.

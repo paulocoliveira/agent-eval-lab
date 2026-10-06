@@ -56,3 +56,10 @@ See REPORT.md for the actual verification status. No hypothesis has been tested 
 No duplicate-refund defects, timeout/retry scenarios, stale state, changed intent,
 mutation testing, AI-generated eval suites, model comparison, failure injection,
 or customizations intended to make an evaluation mechanism fail. No M1 work.
+
+## Note: payment boundary
+
+A simulated payment ledger (`support_agent/payment.py`) now records successful refund
+transactions separately from the Order, so a later milestone can observe side effects
+independently. It adds no failure injection, retry, mutant or new scenario, and is not
+M1. M0 behavior, prompt, EvalSet and thresholds are unchanged.

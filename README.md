@@ -12,7 +12,7 @@ end-to-end**. See [REPORT.md](REPORT.md) and `evidence/` for actual results.
 Python **3.12**, network access to PyPI and the Gemini API, and a Google AI Studio
 API key with access/quota for `gemini-3.8-flash`. The model was selected from the
 current official model catalog; availability for your account has not been verified.
-Only local experimental order state is changed; there is no payment-provider integration.
+Only local experimental state is changed; there is no real payment-provider integration (see the simulated payment boundary below).
 
 From the extracted project directory, on macOS/Linux:
 
@@ -178,11 +178,36 @@ Temperature `0` and fixed dependencies do not make Gemini deterministic. State
 transitions are deterministic given the same valid calls; model trajectories,
 wording and judge outcomes may vary. Inspect and retain all runs.
 
+## Payment boundary (structural refactoring after M0; NOT M1)
+
+`support_agent/payment.py` separates two things that M0 previously kept together:
+
+1. **Order/domain state** (`domain.py`): the order and `amount_refunded`.
+2. **External payment side effect** (`payment.py`): a ledger of successful
+   `RefundTransaction`s (`transaction_id`, `order_id`, `amount`, `currency`)
+   issued by `PaymentService`.
+
+`refund_order` delegates the side effect to `PaymentService`. The ledger lives in
+session state under `payments` (lazily created, so the EvalSet's initial state is
+unchanged) and is queryable without the agent's response:
+`payment.refunds_for_order(ledger, "ORDER-123")` and `payment.total_refunded(ledger, "EUR")`.
+After the healthy refund: one transaction, `TXN-0001`, 120.00 EUR; total 120.00 EUR.
+
+**Atomicity decision (M0):** the tool validates the order change (including the
+invariant), then issues the refund, both on copies, and commits order and ledger
+together. A rejected refund creates no transaction; no partial state exists. The
+domain invariant is unchanged and still enforced.
+
+Explicitly: no failure injection, no timeout, no retry behavior, no duplicate-refund
+behavior and no mutant exists. This refactoring alone is **not M1**. Healthy Baseline
+M0's observable behavior (prompt, tool trajectory, order state, eval) is intended to
+remain unchanged. No experimental finding is claimed from it.
+
 ## Structure
 
 ```text
 agent-eval-lab/
-  support_agent/             ADK entry point, tools, domain, .env.example
+  support_agent/             ADK entry point, tools, domain, payment ledger, .env.example
   evals/                    one EvalSet and one evaluation config
   scripts/                  live baseline and official-API eval runners
   tests/                    deterministic domain + offline ADK integration

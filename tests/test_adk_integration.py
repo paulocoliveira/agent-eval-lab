@@ -60,6 +60,27 @@ def test_tools_persist_and_sessions_are_isolated():
     asyncio.run(scenario())
 
 
+async def run_tool_session(calls):
+    """Run tool calls sequentially in one fresh real-ADK session; return its persisted state."""
+    service = InMemorySessionService()
+    session = await service.create_session(app_name="support_agent", user_id="test")
+    for i, (function, args) in enumerate(calls):
+        context = ToolContext(InvocationContext(
+            invocation_id=f"inv{i}", agent=root_agent,
+            session=session, session_service=service,
+        ))
+        result = await FunctionTool(function).run_async(args=args, tool_context=context)
+        await service.append_event(session, Event(
+            invocation_id=f"inv{i}", author=root_agent.name, actions=context.actions,
+            content=types.Content(role="user", parts=[types.Part(
+                function_response=types.FunctionResponse(name=function.__name__, response=result)
+            )]),
+        ))
+        session = await service.get_session(
+            app_name=session.app_name, user_id=session.user_id, session_id=session.id)
+    return dict(session.state) if calls else {}
+
+
 def test_tools_expose_only_business_parameters():
     for function, expected in [(get_order, {"order_id"}), (refund_order, {"order_id", "amount"})]:
         # Inspect actual generated schema; context must never be supplied by Gemini.

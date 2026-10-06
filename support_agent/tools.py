@@ -2,13 +2,19 @@
 
 from google.adk.tools import ToolContext
 
-from . import domain
+from . import domain, payment
 
 
 def _orders(tool_context: ToolContext) -> dict:
     if domain.ORDERS_KEY not in tool_context.state:
         tool_context.state[domain.ORDERS_KEY] = domain.initial_orders()
     return tool_context.state[domain.ORDERS_KEY]
+
+
+def _ledger(tool_context: ToolContext) -> list:
+    if payment.PAYMENTS_KEY not in tool_context.state:
+        tool_context.state[payment.PAYMENTS_KEY] = payment.initial_ledger()
+    return tool_context.state[payment.PAYMENTS_KEY]
 
 
 def get_order(order_id: str, tool_context: ToolContext) -> dict:
@@ -31,11 +37,17 @@ def refund_order(order_id: str, amount: str, tool_context: ToolContext) -> dict:
         amount: Positive decimal string with two fractional digits, e.g. "25.00".
     """
     try:
+        # Validate the order change first, then issue the external refund. Both are
+        # computed on copies and committed together below, so M0 never persists one
+        # without the other.
         updated, order = domain.refund_order(_orders(tool_context), order_id, amount)
+        service = payment.PaymentService(_ledger(tool_context))
+        service.refund(order_id, amount, order["currency"])
     except domain.DomainError as exc:
         return {"status": "error", "message": str(exc)}
-    # Reassign the entire JSON-compatible value so ADK records state_delta.
+    # Reassign the entire JSON-compatible values so ADK records state_delta.
     tool_context.state[domain.ORDERS_KEY] = updated
+    tool_context.state[payment.PAYMENTS_KEY] = service.ledger
     return {
         "status": "success",
         "refunded_amount": format(domain.money(amount), ".2f"),
