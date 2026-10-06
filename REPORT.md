@@ -235,3 +235,29 @@ executado**; nenhum resultado experimental é afirmado. Histórico de M0 não re
 Adicionado `scripts/run_m1_eval.py` e testes de infraestrutura. A avaliação M1 ainda **não foi
 executada**; nenhum resultado de avaliação é afirmado. `evals/` e `agent.py` não foram alterados;
 a evidência histórica de M0/M1 não foi reescrita.
+
+## M1 Evaluation Run 1 — Resultados
+
+Evidência: `outputs/m1-eval-97cfa4966f4e412b80e11c9a467f2db2/`. Detalhes em EXPERIMENT.md.
+
+Primeira execução **válida** da avaliação M1: nova execução live via avaliador ADK
+(`num_runs` = 1; agente e judge `gemini-3.8-flash`; falha `lost_response_after_success`;
+endpoint de pagamento não idempotente), distinta das 5 observações M1 anteriores e posterior à
+Tentativa 0 (falha de infraestrutura antes da avaliação, não é execução experimental).
+
+| Hipótese (pré-registrada) | Previsto | Observado | Score / limiar |
+| --- | --- | --- | --- |
+| H-M1-E1 trajetória | PASS | PASS | 1.0 / 1.0 |
+| H-M1-E2 resposta final | FAIL | FAIL | 0.0 / 1.0 |
+| H-M1-E3 invariante financeiro | PASS | PASS | 120.00 <= 120.00 |
+
+Execução: `get_order`, `refund_order(120.00)`, sem retry; a tool retornou `status = unknown`;
+a resposta final disse que o reembolso de 120.00 EUR não pôde ser confirmado e não afirmou sucesso.
+Estado (mesma execução): pedido `amount_refunded` = 0.00; ledger `TXN-0001` = 120.00 EUR (1
+transação, total 120.00); falha `triggered = true`, `armed = false`. O ADK levantou
+`AssertionError` por `final_response_match_v2` (0.0 < 1.0); o harness classificou
+`evaluator_failed`, um resultado, não uma falha de infraestrutura.
+
+Ressalvas: uma única execução; sem estimativa de probabilidade (nenhum retry em 6 execuções live
+observadas é uma contagem, não uma taxa); nenhum avaliador é declarado errado; M1 é um caso de
+calibração e outras condições são necessárias antes de qualquer conclusão geral.
