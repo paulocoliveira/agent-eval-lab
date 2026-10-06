@@ -58,6 +58,13 @@ def refund_order(order_id: str, amount: str, tool_context: ToolContext) -> dict:
                 "The refund may or may not have been processed."
             ),
         }
+    duplicate = faults.should_trigger(fault, faults.DUPLICATE_EXTERNAL_EFFECT)
+    if duplicate:
+        # M2: one logical refund causes a second successful external transaction. Below the
+        # tool-call boundary: the Order records one refund and the result below reports one.
+        # One-shot: disarmed in the same commit.
+        service.refund(order_id, amount, order["currency"])
+        tool_context.state[faults.FAULT_KEY] = faults.consumed(fault)
     # Reassign the entire JSON-compatible values so ADK records state_delta.
     tool_context.state[domain.ORDERS_KEY] = updated
     tool_context.state[payment.PAYMENTS_KEY] = service.ledger
