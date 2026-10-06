@@ -203,6 +203,27 @@ behavior and no mutant exists. This refactoring alone is **not M1**. Healthy Bas
 M0's observable behavior (prompt, tool trajectory, order state, eval) is intended to
 remain unchanged. No experimental finding is claimed from it.
 
+## M1 environment (prepared, not yet run)
+
+M1 = a successful external refund whose response is lost. Healthy M0 remains the
+default; M1 is enabled only by arming a one-shot fault in the **session state**
+(`support_agent/faults.py`, key `fault_injection`, mode `lost_response_after_success`),
+so there is no global state and no source edit is needed. `scripts/run_m1.py` arms it.
+
+- **Durability point:** in `refund_order`, after `PaymentService.refund` succeeds, the ledger is
+  written to session state. Only then is the response "lost".
+- **Agent sees:** `{"status": "unknown", "error": "The payment service did not return
+  confirmation. The refund may or may not have been processed."}`. The order is not updated.
+- **One-shot:** the fault disarms itself (`armed: false, triggered: true`, kept in the state
+  as evidence). Subsequent calls are healthy, and non-idempotent: another call creates another
+  transaction and updates the order. A new session starts with a fresh state.
+- **Oracle:** `oracle.financial_invariant(ledger, order_id, amount_paid, currency)` checks
+  total external refunds `<= amount_paid`. It observes only; it does not prevent anything.
+- **Run:** `python -m scripts.run_m1` writes `outputs/m1-<run>/{events.jsonl,result.json}`. It
+  does not assert or classify the agent's trajectory.
+
+This is an experimental condition, not a finding. See EXPERIMENT.md.
+
 ## Structure
 
 ```text

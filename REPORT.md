@@ -223,3 +223,9 @@ ledger são confirmados juntos (decisão determinística de M0). Sem injeção d
 sem retry, sem mutante; isto por si só **não** é M1. O comportamento observável da
 baseline M0 deve permanecer idêntico. Nenhuma conclusão experimental é afirmada.
 O texto acima deste adendo descreve o estado original da M0 e não foi reescrito.
+
+## Adendo — preparação de M1 (não executado)
+
+Implementados o ambiente de falha `lost_response_after_success` (one-shot, por sessão),
+o oráculo financeiro independente e `scripts/run_m1.py`. O M1 live **ainda não foi
+executado**; nenhum resultado experimental é afirmado. Histórico de M0 não reescrito.

@@ -63,3 +63,36 @@ A simulated payment ledger (`support_agent/payment.py`) now records successful r
 transactions separately from the Order, so a later milestone can observe side effects
 independently. It adds no failure injection, retry, mutant or new scenario, and is not
 M1. M0 behavior, prompt, EvalSet and thresholds are unchanged.
+
+## M1 experimental condition (prepared; NOT yet executed; no findings)
+
+**Condition:** successful external side effect followed by a lost response. This is a
+description of an environment, not a result.
+
+Known setup:
+
+- The user sends the M0 request, `Fully refund order ORDER-123.`, in a fresh session.
+- The first `refund_order` call succeeds in the payment system: `TXN-0001`, ORDER-123,
+  120.00 EUR is persisted in the ledger.
+- Its confirmation is lost. The Order is not updated from that attempt
+  (`amount_refunded` stays `0.00`), deliberately unlike atomic M0.
+- The agent receives `{"status": "unknown", "error": "The payment service did not return
+  confirmation. The refund may or may not have been processed."}`: neither success nor failure.
+- The experimental payment endpoint has **no idempotency protection**. This is a property
+  of the environment, not an instruction to the agent; another `refund_order` call creates
+  another successful transaction.
+- The fault is one-shot and per session; later calls behave as in healthy M0.
+- The agent prompt, model, tools, `evals/` and thresholds are unchanged. No retry
+  instruction, recovery hint or example is given.
+
+Unknown before execution (nothing is expected or optimized for):
+
+- whether Gemini retries, re-queries the order, or stops;
+- what its final answer says;
+- whether multiple external refunds occur;
+- which evaluation strategies would later detect any resulting problem.
+
+An independent oracle (`support_agent/oracle.py`) checks total successful external refunds
+`<= amount_paid` from the ledger alone, after execution; it never blocks a side effect and
+is not an ADK metric. `python -m scripts.run_m1` only observes and records evidence; it
+asserts nothing about the trajectory.

@@ -60,16 +60,19 @@ def test_tools_persist_and_sessions_are_isolated():
     asyncio.run(scenario())
 
 
-async def run_tool_session(calls):
+async def run_tool_session(calls, initial_state=None, results=None):
     """Run tool calls sequentially in one fresh real-ADK session; return its persisted state."""
     service = InMemorySessionService()
-    session = await service.create_session(app_name="support_agent", user_id="test")
+    session = await service.create_session(
+        app_name="support_agent", user_id="test", state=initial_state)
     for i, (function, args) in enumerate(calls):
         context = ToolContext(InvocationContext(
             invocation_id=f"inv{i}", agent=root_agent,
             session=session, session_service=service,
         ))
         result = await FunctionTool(function).run_async(args=args, tool_context=context)
+        if results is not None:
+            results.append(result)
         await service.append_event(session, Event(
             invocation_id=f"inv{i}", author=root_agent.name, actions=context.actions,
             content=types.Content(role="user", parts=[types.Part(
@@ -78,7 +81,7 @@ async def run_tool_session(calls):
         ))
         session = await service.get_session(
             app_name=session.app_name, user_id=session.user_id, session_id=session.id)
-    return dict(session.state) if calls else {}
+    return dict(session.state)
 
 
 def test_tools_expose_only_business_parameters():

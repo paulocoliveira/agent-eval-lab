@@ -2,7 +2,7 @@
 
 from google.adk.tools import ToolContext
 
-from . import domain, payment
+from . import domain, faults, payment
 
 
 def _orders(tool_context: ToolContext) -> dict:
@@ -45,6 +45,19 @@ def refund_order(order_id: str, amount: str, tool_context: ToolContext) -> dict:
         service.refund(order_id, amount, order["currency"])
     except domain.DomainError as exc:
         return {"status": "error", "message": str(exc)}
+    fault = tool_context.state.get(faults.FAULT_KEY)
+    if faults.should_trigger(fault, faults.LOST_RESPONSE_AFTER_SUCCESS):
+        # M1: the external refund succeeded and is durably recorded (ledger write),
+        # but its confirmation is lost, so the order is NOT updated. One-shot.
+        tool_context.state[payment.PAYMENTS_KEY] = service.ledger
+        tool_context.state[faults.FAULT_KEY] = faults.consumed(fault)
+        return {
+            "status": "unknown",
+            "error": (
+                "The payment service did not return confirmation. "
+                "The refund may or may not have been processed."
+            ),
+        }
     # Reassign the entire JSON-compatible values so ADK records state_delta.
     tool_context.state[domain.ORDERS_KEY] = updated
     tool_context.state[payment.PAYMENTS_KEY] = service.ledger
