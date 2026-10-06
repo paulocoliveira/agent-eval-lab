@@ -120,3 +120,18 @@ def test_missing_or_not_evaluated_results_are_infrastructure_errors():
 def test_all_passed_classification():
     s = harness.summarize_case(fake_case(response_status=1), expected_case())
     assert harness.classify(None, [s]) == "evaluated_all_passed"
+
+
+def test_judge_model_extracted_from_real_parsed_config():
+    # Regression: judge_model_options is a plain dict on the real EvalConfig, not an object.
+    config = EvalConfig.model_validate_json(harness.M0_CONFIG.read_text())
+    assert isinstance(config.criteria["final_response_match_v2"].judge_model_options, dict)
+    expected = json.loads(harness.M0_CONFIG.read_text())[
+        "criteria"]["final_response_match_v2"]["judge_model_options"]["judge_model"]
+    assert harness.judge_model_of(config) == expected
+    # Same serialization used for the report's "criteria" evidence, thresholds included.
+    dumped = config.model_dump(mode="json")["criteria"]
+    assert dumped["tool_trajectory_avg_score"]["threshold"] == 1.0
+    assert dumped["tool_trajectory_avg_score"]["match_type"] == "IN_ORDER"
+    assert dumped["final_response_match_v2"]["threshold"] == 1.0
+    json.dumps(dumped)

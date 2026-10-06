@@ -56,6 +56,12 @@ def build_m1_eval_set(m0: EvalSet) -> EvalSet:
     return m1
 
 
+def judge_model_of(config: EvalConfig) -> str:
+    """Criteria are BaseCriterion objects; extra fields such as judge_model_options are dicts."""
+    return config.model_dump(mode="json")["criteria"]["final_response_match_v2"][
+        "judge_model_options"]["judge_model"]
+
+
 def _status(value) -> str:
     try:
         return EvalStatus(value).name
@@ -153,7 +159,7 @@ async def run() -> int:
         "fault_one_shot": True,
         "payment_endpoint_idempotent": False,
         "model": MODEL,
-        "judge_model": config.criteria["final_response_match_v2"].judge_model_options.judge_model,
+        "judge_model": judge_model_of(config),
         "google_adk": version("google-adk"),
         "google_genai": version("google-genai"),
         "num_runs": 1,

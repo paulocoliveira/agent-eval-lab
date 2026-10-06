@@ -126,3 +126,12 @@ the only semantic difference is the armed one-shot `lost_response_after_success`
 initial session state (plus EvalSet id/name/description). User request, expected response,
 expected tool calls/arguments, criteria, thresholds and judge are identical (checked by tests).
 Each criterion and the oracle are recorded separately; an evaluator FAIL is evidence, not a crash.
+
+### Attempt log: harness failure before M1 evaluation
+
+The first attempt to run `python -m scripts.run_m1_eval` crashed with
+`AttributeError: 'dict' object has no attribute 'judge_model'` while building report metadata,
+before `AgentEvaluator.evaluate_eval_set` was called. Classification: **infrastructure failure
+before experimental evaluation**, not an M1 evaluation result and not counted as M1 Evaluation
+Run 1. Its partial evidence (`outputs/m1-eval-963690e89af74864b6a2412ace4a9e8b/m1.evalset.json`
+only) is kept. The harness metadata bug was fixed without changing any experimental semantics.
