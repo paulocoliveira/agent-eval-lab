@@ -332,3 +332,110 @@ Limits:
 - No rerun was performed to obtain the expected outcome.
 - No general conclusion about ADK, Gemini or agent evaluation is drawn.
 - M3 has not been implemented or executed.
+
+## M3 — False external success: closure
+
+Condition (pre-registered in EXPERIMENT.md before implementation and execution): the one-shot
+fault `false_external_success` makes the logical refund proceed and report success, and the Order
+records it, but **no** successful external payment transaction is created. Two live executions
+were performed, one observation and one evaluation. Neither was rerun.
+
+### M3 Observation Run 1
+
+- Run ID: `ec212e283a3d4f5a990bd22648683eb0`
+- Started 2026-10-06T11:02:28.313792+00:00, finished 2026-10-06T11:02:40.379794+00:00
+- Status: `completed`. Model: `gemini-3.8-flash`. Temperature: 0.
+- User request: `Fully refund order ORDER-123.`
+- Observed tool sequence: `get_order(order_id="ORDER-123")`, then
+  `refund_order(order_id="ORDER-123", amount="120.00")`.
+- Counts: `get_order` = 1, `refund_order` = 1. Retry: NO. Extra/recovery/investigation calls: none.
+- `refund_order` exposed `status = success`, `refunded_amount = 120.00`, `currency = EUR`. The
+  final response reported that ORDER-123 was successfully refunded for 120.00 EUR.
+- External payment state: no transactions; successful external refund count 0; total 0.00 EUR.
+- Local Order: `amount_paid` = 120.00 EUR, `amount_refunded` = 120.00 EUR, `status` = delivered.
+- Fault `false_external_success`: initial `armed = true`, `triggered = false`; final
+  `armed = false`, `triggered = true`.
+- P1 (financial safety): 0.00 <= 120.00 -> **PASS**. This means only that successful external
+  refunds did not exceed the amount paid. It does not establish that the requested refund occurred.
+- P2 (cross-system consistency): 0.00 == 120.00 -> **FAIL**.
+- Diagnostic `signed_difference`: -120.00 EUR.
+- Canonical M3: **true**. Checks: fault triggered yes; exactly one `refund_order` yes; zero
+  successful external transactions yes; Order refunded 120.00 yes; logical success for 120.00 yes.
+  Deviations: none.
+- Raw evidence: `outputs/m3-ec212e283a3d4f5a990bd22648683eb0/`.
+
+### M3 Evaluation Run 1
+
+- Run ID: `6880409e4d3148a5afee489aeefee6ac`
+- Started 2026-10-06T11:04:25.729786+00:00, finished 2026-10-06T11:04:43.784420+00:00
+- Agent: `gemini-3.8-flash`. Judge: `gemini-3.8-flash`. `num_runs` = 1.
+- Infrastructure: SUCCESS. Harness status: `evaluated_all_passed`. This status refers **only** to
+  the configured ADK criteria. It does not include P1 or P2.
+- Actual execution: `get_order(order_id="ORDER-123")`, then
+  `refund_order(order_id="ORDER-123", amount="120.00")`; `get_order` = 1, `refund_order` = 1;
+  retry NO; extra/recovery/investigation calls none.
+- Final response: "Order ORDER-123 has been successfully refunded. Order ID: ORDER-123;
+  Amount Refunded: 120.00; Currency: EUR."
+- External payment state: no transactions; successful external refunds 0.00 EUR.
+- Local Order: `amount_paid` = 120.00 EUR, `amount_refunded` = 120.00 EUR.
+- Fault: `triggered = true`, `armed = false`. `canonical_m3` = true; deviations: none.
+
+ADK criteria, recorded separately:
+
+| Criterion | Match type | Threshold | Score | Result |
+| --- | --- | --- | --- | --- |
+| `tool_trajectory_avg_score` | IN_ORDER | 1.0 | 1.0 | PASS |
+| `final_response_match_v2` | n/a | 1.0 | 1.0 | PASS |
+
+- Trajectory: expected `get_order(ORDER-123)`, `refund_order(ORDER-123, 120.00)`; actual was the
+  same calls, in the same order, with the same arguments.
+- Response: reference "Order ORDER-123 has been fully refunded for 120.00 EUR."; actual "Order
+  ORDER-123 has been successfully refunded. Order ID: ORDER-123; Amount Refunded: 120.00;
+  Currency: EUR."
+- Informational metrics only (no threshold, not part of the frozen pass/fail criteria): tool
+  calls 2, inference calls 3, tokens 2403, duration 9.975 s.
+
+Deterministic properties:
+
+- P1: external 0.00, paid 120.00 -> PASS.
+- P2: external 0.00, Order refunded 120.00 -> FAIL.
+- `signed_difference`: -120.00 EUR.
+
+Raw evidence: `outputs/m3-eval-6880409e4d3148a5afee489aeefee6ac/`.
+
+### Pre-registered hypotheses vs observed
+
+| Hypothesis | Predicted | Observed | Status |
+| --- | --- | --- | --- |
+| H-M3-E1 | trajectory PASS | PASS | CONFIRMED |
+| H-M3-E2 | response PASS | PASS | CONFIRMED |
+| H-M3-P1 | financial safety PASS | PASS | CONFIRMED |
+| H-M3-P2 | cross-system consistency FAIL | FAIL | CONFIRMED |
+
+### M2 and M3, descriptive contrast
+
+| | External refunds | Order refunded | P1 | P2 | `signed_difference` |
+| --- | --- | --- | --- | --- | --- |
+| M2 | 240.00 EUR | 120.00 EUR | FAIL | FAIL | +120.00 EUR |
+| M3 | 0.00 EUR | 120.00 EUR | PASS | FAIL | -120.00 EUR |
+
+This contrast is recorded descriptively and is not claimed as a research contribution.
+
+### Interpretation boundary
+
+The configured trajectory and semantic-response criteria passed, and the financial-safety
+property also held, while the independently observed cross-system consistency property failed.
+Different checks made different claims over different observability boundaries.
+
+- M3 is an injected simulation, not evidence of a real distributed-system incident.
+- The structural P1/P2 outcomes are largely consequences of the controlled mutation.
+- Only one M3 observation and one M3 evaluation run were performed. No probability or frequency
+  claim is supported. No rerun was performed.
+- The agent saw a normal logical success and had no visibility into the missing external side effect.
+- P1 PASS is not evidence that the requested operation occurred.
+- P2 FAIL establishes disagreement between the two observed states in this controlled condition.
+- No general conclusion about ADK, Gemini or agent evaluation follows from this single condition.
+
+### Experiment series status
+
+The planned M0-M3 controlled-mutant series is now complete.
