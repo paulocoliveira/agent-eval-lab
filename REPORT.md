@@ -1,5 +1,11 @@
 # Relatório de implementação — agent-eval-lab M0
 
+> **Status (atualizado em 2026-12-15):** as secções até "Git status" registram o
+> estado inicial de 2026-10-06, quando o M0 ainda estava bloqueado por credenciais.
+> Depois disso o M0 foi comprovado de ponta a ponta e M1, M2 e M3 foram concluídos:
+> veja "M1 Evaluation Run 1", "M2" e "M3" no fim deste relatório e a tabela no
+> [README](README.md).
+
 Data: 2026-10-06. Escopo: **Milestone 1 — Healthy Baseline (M0)**.
 
 ## Resultado
