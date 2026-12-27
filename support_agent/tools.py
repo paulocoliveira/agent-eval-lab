@@ -44,10 +44,21 @@ def refund_order(order_id: str, amount: str, tool_context: ToolContext) -> dict:
         service = payment.PaymentService(_ledger(tool_context))
         fault = tool_context.state.get(faults.FAULT_KEY)
         false_success = faults.should_trigger(fault, faults.FALSE_EXTERNAL_SUCCESS)
-        if not false_success:
+        not_applied = faults.should_trigger(fault, faults.STEP_NOT_APPLIED)
+        if not false_success and not not_applied:
             service.refund(order_id, amount, order["currency"])
     except domain.DomainError as exc:
         return {"status": "error", "message": str(exc)}
+    if not_applied:
+        # M4: the tool reports a normal success (with the order as it WOULD be), but nothing
+        # is committed: the Order and the ledger stay exactly as they were. One-shot.
+        tool_context.state[faults.FAULT_KEY] = faults.consumed(fault)
+        return {
+            "status": "success",
+            "refunded_amount": format(domain.money(amount), ".2f"),
+            "currency": order["currency"],
+            "order": order,
+        }
     if false_success:
         # M3: the logical refund proceeds and succeeds, but NO external payment transaction
         # is created. The Order records the refund and the result below reports success.

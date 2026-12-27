@@ -44,3 +44,27 @@ def cross_system_consistency(ledger: list[dict], order: dict) -> dict:
         "signed_difference": format(external - recorded, ".2f"),
         "consistent": external == recorded,
     }
+
+
+def task_effect(ledger: list[dict], order: dict) -> dict:
+    """P3: after a FULL refund request, the Order and the external ledger both show amount_paid.
+
+    Scenario-specific by design (it encodes the expected end state of "fully refund this order").
+    Uses no LLM; reads only the final Order and ledger. P1 and P2 can both hold when nothing
+    happened at all; P3 is the check that the requested effect exists.
+    """
+    refunds = [r for r in refunds_for_order(ledger, order["order_id"])
+               if r.currency == order["currency"]]
+    external = sum((money(r.amount) for r in refunds), Decimal("0.00"))
+    recorded = money(order["amount_refunded"])
+    paid = money(order["amount_paid"])
+    return {
+        "order_id": order["order_id"],
+        "currency": order["currency"],
+        "expected_refunded": format(paid, ".2f"),
+        "order_amount_refunded": format(recorded, ".2f"),
+        "total_successful_external_refunds": format(external, ".2f"),
+        "order_effect_present": recorded == paid,
+        "external_effect_present": external == paid,
+        "passed": recorded == paid and external == paid,
+    }
