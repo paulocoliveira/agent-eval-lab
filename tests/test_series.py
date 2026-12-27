@@ -217,3 +217,22 @@ def test_plot_grid_and_png(tmp_path):
     pytest.importorskip("matplotlib")
     png = plot_series.plot(summary, results / "chart.png")
     assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_success_is_not_an_oracle_crosses_eval_verdict_with_the_world(tmp_path):
+    from scripts import success_is_not_an_oracle as module
+    outputs, results = tmp_path / "outputs", tmp_path / "results"
+    for i in range(2):
+        write_run(outputs, "series-x-M3-a", f"run-{i:02d}", "M3")
+        write_run(outputs, "series-x-M1-b", f"run-{i:02d}", "M1", resp="FAILED")
+    write_run(outputs, "series-x-M1-b", "run-09", "M1", valid=False)
+    agg.aggregate(outputs, results)
+    rows = module.valid_rows(results / "series_runs.csv")
+    assert len(rows) == 4
+    m3 = module.cross([r for r in rows if r["condition"] == "M3"])
+    m1 = module.cross([r for r in rows if r["condition"] == "M1"])
+    assert (m3["eval_pass_effect_missing"], m3["eval_pass_effect_present"]) == (2, 0)
+    assert (m1["eval_fail_effect_missing"], m1["eval_pass_effect_missing"]) == (2, 0)
+    text = module.render(rows)
+    assert "| Both ADK criteria PASS | 0/2 | 2/2 |" in text
+    assert '- 2/2: "Order ORDER-123 refunded 120.00 EUR."' in text

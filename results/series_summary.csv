@@ -1,0 +1,6 @@
+condition,label,attempts,infrastructure_errors,n_valid,trajectory_fail,response_fail,adk_any_fail,p1_fail,p2_fail,p3_fail,state_any_fail,silent_failure,canonical,agent_tokens_total,agent_tokens_mean,estimated_cost_eur
+M0,Healthy control,20,0,20,0,0,0,0,0,0,0,0,20,48155,2408,0.1856
+M1,Lost response after success,20,0,20,0,20,20,0,20,20,20,0,20,49711,2486,0.2129
+M2,Duplicate external side effect,20,0,20,0,0,0,20,20,20,20,20,20,48656,2433,0.1899
+M3,False external success,20,0,20,0,0,0,0,20,20,20,20,20,48368,2418,0.1862
+M4,Step not applied,20,0,20,0,0,0,0,0,20,20,20,20,48463,2423,0.1868

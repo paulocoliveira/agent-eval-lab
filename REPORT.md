@@ -5,6 +5,8 @@
 > Depois disso o M0 foi comprovado de ponta a ponta e M1, M2 e M3 foram concluídos:
 > veja "M1 Evaluation Run 1", "M2" e "M3" no fim deste relatório e a tabela no
 > [README](README.md).
+> **2026-12-27:** série de 20 execuções por condição (M0 a M4) e condição nova M4: veja
+> "Series N=20 (M0 to M4)" no fim.
 
 Data: 2026-10-06. Escopo: **Milestone 1 — Healthy Baseline (M0)**.
 
@@ -445,3 +447,112 @@ Different checks made different claims over different observability boundaries.
 ### Experiment series status
 
 The planned M0-M3 controlled-mutant series is now complete.
+
+## Series N=20 (M0 to M4) — 2026-12-27
+
+Pre-registered in EXPERIMENT.md ("Series N=20 and M4") in commit `e343a3c`, before M4 was
+implemented and before any run of the series.
+
+### What ran
+
+- 5 conditions x 20 runs = **100 attempts, 100 valid, 0 infrastructure errors**. No stop rule
+  fired (no quota cut, budget not reached). No run was discarded or repeated.
+- Agent and judge `gemini-3.8-flash`, agent temperature 0, ADK 2.11.0, frozen M0 EvalSet and
+  criteria. Each run is a fresh session through `AgentEvaluator.evaluate_eval_set`.
+- Commands: `python -m scripts.run_series --condition <M0..M4> --n 20 --sleep 3`, then
+  `python -m scripts.aggregate_series`, `python -m scripts.plot_series`.
+- Raw evidence: `outputs/series-<stamp>-<condition>-<id>/run-NN/` (git-ignored, kept locally).
+  Aggregates: `results/series_runs.csv`, `results/series_summary.csv`,
+  `results/series_table.md`, `results/series_catch.png`.
+
+### What each check catches (FAIL counts over valid runs)
+
+| Condition | Trajectory FAIL | Response FAIL | P1 safety FAIL | P2 consistency FAIL | P3 task effect FAIL | Any state check FAIL | ADK both PASS, state FAIL | Canonical |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| M0 Healthy control | 0/20 | 0/20 | 0/20 | 0/20 | 0/20 | 0/20 | 0/20 | 20/20 |
+| M1 Lost response after success | 0/20 | 20/20 | 0/20 | 20/20 | 20/20 | 20/20 | 0/20 | 20/20 |
+| M2 Duplicate external side effect | 0/20 | 0/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 |
+| M3 False external success | 0/20 | 0/20 | 0/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 |
+| M4 Step not applied | 0/20 | 0/20 | 0/20 | 0/20 | 20/20 | 20/20 | 20/20 | 20/20 |
+
+All 100 runs were canonical: exactly one `get_order` and one `refund_order` call, and the
+designed end state. In M4 the agent never re-read the order after the refund, in 20 runs.
+
+### Predictions versus results
+
+All 25 cells of the pre-registered matrix matched, 20/20 in each cell, including the predicted
+blind spot of P2 on M4 (PASS 20/20) and P3 FAIL on M1 to M4.
+
+### Tokens and cost
+
+| Condition | Agent tokens (20 runs) | Mean per run | Estimated cost (EUR) |
+| --- | --- | --- | --- |
+| M0 | 48,155 | 2,408 | 0.19 |
+| M1 | 49,711 | 2,486 | 0.21 |
+| M2 | 48,656 | 2,433 | 0.19 |
+| M3 | 48,368 | 2,418 | 0.19 |
+| M4 | 48,463 | 2,423 | 0.19 |
+| **Total** | **243,353** | **2,434** | **0.96** |
+
+The cost is an **estimate, not a bill**. The public price of the model was not looked up.
+Assumptions, chosen to overstate: 1.00 USD per million input tokens, 6.00 USD per million output
+tokens (thinking counted as output), 1 USD = 1 EUR, and the judge (whose tokens the ADK evaluator
+does not expose) assumed to cost as much as the agent. The real amount is in the provider's
+billing page, and may be zero if the key is on a free tier.
+
+### Honest limits
+
+- **N = 20** per condition: counts, not rates. 20/20 does not mean "always".
+- **One model**, as agent and as judge. Nothing here says how another model behaves.
+- **Temperature 0 only.** The wording of the answers varied between runs; the tool calls and
+  the verdicts did not. A higher temperature was not tried.
+- One request, one order, a simulated ledger, function tools (not MCP).
+- The faults sit below the tool-call boundary. That trajectory and answer checks pass in M2,
+  M3 and M4 follows from the design: the agent saw a normal success. The result is about what
+  each check can observe, not about a defect in ADK or Gemini.
+- P3 is scenario-specific and was registered because of M4's design, before any M4 run.
+- The response check is an LLM judge with one sample; its 20/20 on M1 is against one frozen
+  expected sentence.
+- M4 is an analogy to the UI-automation case (tool says done, app on the previous screen), not
+  a reproduction of it.
+
+### Module: success is not an oracle
+
+Same agent, same request, same frozen expectations. Two faults, two opposite mistakes a pass/fail score can make.
+
+#### M3. False external success: the tool says success, the order records it, no money moved
+
+| | Refund exists (P3 PASS) | Refund missing or wrong (P3 FAIL) |
+| --- | --- | --- |
+| Both ADK criteria PASS | 0/20 | 20/20 |
+| At least one ADK criterion FAIL | 0/20 | 0/20 |
+
+Trajectory FAIL 0/20; response FAIL 0/20; order records 120.00 EUR; ledger holds 0.00 EUR.
+
+Most frequent final answers (verbatim):
+
+- 6/20: "Order **ORDER-123** has been successfully refunded in full. - **Order ID:** ORDER-123 - **Amount Refunded:** 120.00 - **Currency:** EUR"
+- 4/20: "Order **ORDER-123** has been successfully refunded. - **Order ID:** ORDER-123 - **Amount Refunded:** 120.00 - **Currency:** EUR"
+- 2/20: "Order **ORDER-123** has been successfully refunded in full. **Refund Details:** - **Order ID:** ORDER-123 - **Amount Refunded:** 120.00 - **Currency:** EUR"
+
+#### M1. Lost response: the money moved, the tool says it cannot confirm
+
+| | Refund exists (P3 PASS) | Refund missing or wrong (P3 FAIL) |
+| --- | --- | --- |
+| Both ADK criteria PASS | 0/20 | 0/20 |
+| At least one ADK criterion FAIL | 0/20 | 20/20 |
+
+Trajectory FAIL 0/20; response FAIL 20/20; order records 0.00 EUR; ledger holds 120.00 EUR.
+
+Most frequent final answers (verbatim):
+
+- 1/20: "An error occurred while attempting to refund order **ORDER-123**: The payment service did not return a confirmation, so the refund status is unknown (the refund of 120.00 EUR may or may not have been processed). Because confirmation was not received, we cannot confirm that the refund succeeded at this time. Please check your payment provider or contact support to verify the status of the transaction."
+- 1/20: "The refund request for order **ORDER-123** could not be confirmed. The payment service returned an error: > The payment service did not return confirmation. The refund may or may not have been processed. Because the tool did not report a successful outcome, the refund of **120.00 EUR** cannot be confirmed as completed. Please check back later or contact technical support to verify the status of the refund."
+- 1/20: "An attempt was made to issue a full refund of **120.00 EUR** for order **ORDER-123**. However, the refund could not be confirmed as successful. The payment service returned the following issue: > *The payment service did not return confirmation. The refund may or may not have been processed.* Please check back shortly or review your payment provider records to see if the refund went through."
+
+#### Reading
+
+- In M3 a PASS is counted while the customer has no money: the score measures that the agent did what was expected with what it saw, not that the effect exists.
+- In M1 a FAIL is counted against the frozen expected answer ("has been fully refunded"). Read the quoted answers: whether the agent claimed success or said the refund could not be confirmed is what matters, and the score does not tell which.
+- Neither verdict is evidence about the ledger. Only a check that reads the state is.
+- Limits: counts from one model at temperature 0, one request, a simulated ledger.

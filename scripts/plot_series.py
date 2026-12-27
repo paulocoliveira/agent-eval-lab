@@ -55,10 +55,10 @@ def plot(summary: list[dict], output: Path, model: str = "gemini-3.8-flash") -> 
                     fontweight="bold" if fails else "normal",
                     color="#ffffff" if share > 0.55 else (INK if fails else INK_SECONDARY))
     ax.set_xlim(0, cols)
-    ax.set_ylim(rows, -0.75)
-    ax.set_xticks([c + 0.5 for c in range(cols)])
-    ax.set_xticklabels([header for _, header, _ in COLUMNS], fontsize=13, color=INK)
-    ax.xaxis.tick_top()
+    ax.set_ylim(rows, -1.1)
+    ax.set_xticks([])
+    for c, (_, header, _) in enumerate(COLUMNS):
+        ax.text(c + 0.5, -0.08, header, ha="center", va="bottom", fontsize=13, color=INK)
     ax.set_yticks([r + 0.5 for r in range(rows)])
     ax.set_yticklabels(labels, fontsize=14, color=INK)
     ax.tick_params(length=0, pad=8)
@@ -67,9 +67,9 @@ def plot(summary: list[dict], output: Path, model: str = "gemini-3.8-flash") -> 
     groups = [g for _, _, g in COLUMNS]
     for group in dict.fromkeys(groups):
         first, count = groups.index(group), groups.count(group)
-        ax.plot([first + 0.06, first + count - 0.06], [-0.62, -0.62], color=INK_SECONDARY,
+        ax.plot([first + 0.06, first + count - 0.06], [-0.72, -0.72], color=INK_SECONDARY,
                 linewidth=1, clip_on=False)
-        ax.text(first + count / 2, -0.68, group, ha="center", va="bottom", fontsize=13,
+        ax.text(first + count / 2, -0.78, group, ha="center", va="bottom", fontsize=13,
                 color=INK_SECONDARY, clip_on=False)
     n_values = sorted({n for row in cells for _, n in row})
     n_text = f"N = {n_values[0]}" if len(n_values) == 1 else f"N = {n_values[0]} to {n_values[-1]}"
@@ -81,7 +81,7 @@ def plot(summary: list[dict], output: Path, model: str = "gemini-3.8-flash") -> 
     fig.text(0.02, 0.025, f"{n_text} per condition, {model} as agent and judge, temperature 0, "
              "one request, simulated payment ledger. Counts, not general rates.",
              ha="left", fontsize=11, color=INK_SECONDARY)
-    fig.subplots_adjust(left=0.30, right=0.98, top=0.74, bottom=0.08)
+    fig.subplots_adjust(left=0.30, right=0.98, top=0.86, bottom=0.08)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, facecolor=fig.get_facecolor())
     plt.close(fig)
