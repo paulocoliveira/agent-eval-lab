@@ -487,3 +487,60 @@ simulated payment ledger; function tools, not MCP. Counts at temperature 0 mostl
 stable one behaviour is, not the spread a production system would show. The falsification rule
 above still applies: no mutation, prompt, judge configuration or oracle is changed after seeing a
 result to obtain the predicted matrix.
+
+## Series at temperature 0.7 (pre-registered 2026-12-27, before any run)
+
+Second series, approved in writing by Paulo on 2026-12-27, inside the same 5 EUR ceiling already
+approved. The temperature 0 series spent about 0.96 EUR (estimated), so this series stops when the
+accumulated estimated cost of all series on disk reaches **3 EUR**.
+
+### What changes and what does not
+
+- **Only the agent's temperature changes: 0 -> 0.7.** Same model (`gemini-3.8-flash`), same key,
+  same instruction, tools, frozen M0 EvalSet and thresholds, same judge configuration, same
+  conditions M0 to M4, same oracles P1, P2, P3, same request. The judge's own temperature is not
+  touched.
+- Conditions M0, M1, M2, M3, M4; **N = 20 valid runs per condition**. Every run is a fresh session.
+- The temperature is set at run time by `scripts/run_series.py --temperature 0.7` and recorded in
+  each run's `result.json`; `support_agent/agent.py` keeps its default of 0.
+- Stop rules as in "Stop rules" above, with the budget stop at 3 EUR (accumulated, all series).
+  If the quota cuts the series, stop, record where, no workaround, no change of model or key.
+  The report then states the N actually reached per condition.
+- Valid, denominators and "canonical" are defined as in the series protocol. No run is filtered
+  out for being non-canonical; at temperature 0.7 non-canonical runs are expected to be possible
+  and are themselves a result.
+- Aggregates go to separate files (`results/series_*_t07.*`); the temperature 0 files are kept.
+
+### Predictions (not desired outcomes), per cell as FAIL counts out of 20
+
+What should **not** change, because the fault sits below the tool-call boundary and the state
+oracles read the world, not the wording:
+
+- **M0:** all checks 0/20 FAIL, unless the agent deviates from the designed path. Expected 0/20 to
+  at most 2/20 on trajectory or response; P1, P2, P3 0/20.
+- **M2, M3:** response PASS and trajectory PASS in most runs (>= 17/20). P1 (M2 only), P2, P3 FAIL
+  in every run where the fault triggered and the agent called `refund_order` once: the counts
+  track the canonical count.
+- **M4:** P2 PASS (the blind spot) and P3 FAIL in every canonical run, as at temperature 0.
+- **State oracles never produce a false alarm on M0:** P1, P2, P3 on M0 = 0/20.
+
+What may change, because it depends on what the agent does after the tool result:
+
+- Wording of the final answers varies more. The response judge (one sample, one frozen expected
+  sentence) may FAIL some runs it passed at temperature 0 (response FAIL 0/20 -> 0 to 4/20 on M0,
+  M2, M3, M4).
+- **Non-canonical runs may appear** (agent calls `get_order` again, or calls `refund_order` twice).
+  Prediction: canonical >= 15/20 in each condition. The most likely deviation is on M1 (agent
+  retries after `unknown`) and on M4 (agent re-reads the order and sees 0.00 refunded).
+- If the agent retries on M1, the one-shot fault is spent, so the retry succeeds and the ledger
+  has one transfer: P3 and P2 could then PASS on that run. This is a possible *improvement* in
+  the world state, not a catch by the evaluator.
+
+Falsification: if P3 FAIL on M2, M3 or M4 drops below the canonical count, or P1 FAILs on M0, the
+prediction "the state oracles are stable under temperature" is wrong and the report says so. No
+mutation, prompt, judge configuration or oracle is changed after seeing a result.
+
+### Limits known in advance
+
+N = 20; one model as agent and judge; one temperature value (0.7); one request; one order; a
+simulated ledger; function tools. 20 runs at 0.7 show some of the spread, not its size.
