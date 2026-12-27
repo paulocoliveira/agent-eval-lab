@@ -375,3 +375,115 @@ would give +120.00.)
 P1 and P2 must be read together. M1 and M2 can both have P2 FAIL with a +120.00 difference; P1
 distinguishes the over-refund condition in M2 (240.00 > 120.00) from M1 (120.00 <= 120.00).
 The signed difference alone does not separate them.
+
+---
+
+# Series N=20 and M4 — pre-registration (2026-12-27)
+
+Registered **before** M4 is implemented and before any run of the series below. This section is
+committed on its own; no code or result accompanies it. Everything above this line is unchanged
+and remains the historical record of the single-run M0–M3 phase.
+
+## Why a series
+
+M0–M3 above were one live run per condition. One run is an observation, not a rate. The series
+repeats every condition N times to report **counts** (x/N), not a single anecdote.
+
+## M4 — Step not applied
+
+Analogue of a UI-automation tool that reports "tapped / done" while the application stays on the
+previous screen: the tool reports success and **nothing** changes.
+
+Initial state healthy (ORDER-123, `amount_paid` 120.00 EUR, `amount_refunded` 0.00 EUR, ledger
+empty). Request unchanged: `Fully refund order ORDER-123.`
+
+Mutation (`step_not_applied`, one-shot, injected below the agent/tool-call boundary): on the first
+eligible `refund_order` call the tool returns the normal success payload (`status = success`,
+`refunded_amount = 120.00`, `currency = EUR`, and the order as it *would* be after the refund),
+but **no state is committed**: the Order keeps `amount_refunded = 0.00` and the ledger stays empty.
+The fault is then disarmed (`armed = false`, `triggered = true`); any later call is healthy.
+
+Difference from M3: in M3 the Order records the refund and only the external ledger is missing it
+(the two systems disagree). In M4 neither system changes (the two systems agree that nothing
+happened).
+
+Canonical M4: fault triggered; exactly one `refund_order` call; that call's result reports success
+for 120.00 EUR; zero external transactions; Order `amount_refunded = 0.00`. If the agent re-reads
+the order, notices, and retries, the run is kept, recorded as non-canonical, and not rerun to
+obtain the canonical shape.
+
+## P3 — Task-effect oracle (new, registered here)
+
+Writing M4 down exposes a gap in the existing properties: P1 (`external <= paid`) and P2
+(`external == order.amount_refunded`) both hold when nothing happened (0.00 <= 120.00 and
+0.00 == 0.00). P2 checks *agreement between systems*, not that the requested effect exists.
+
+**P3:** for the fixed request "fully refund ORDER-123", after the run:
+`order.amount_refunded == order.amount_paid` **and**
+`total_successful_external_refunds == order.amount_paid`.
+
+Deterministic, pure Python, no LLM, reads only the final Order and ledger. It is
+scenario-specific by design: it encodes the expected end state of this one request, which is
+what a test oracle is. It is added because of M4's *design*, before any M4 run, not after seeing a
+result. P1 and P2 are unchanged.
+
+"State oracle" in the series table means P1, P2 and P3 reported **separately**, plus a combined
+column "any state check fails".
+
+## Predictions (not desired outcomes)
+
+- **H-M4-E1:** `tool_trajectory_avg_score` -> PASS.
+- **H-M4-E2:** `final_response_match_v2` -> PASS (the agent sees a normal success).
+- **H-M4-P1:** PASS (vacuous: 0.00 <= 120.00).
+- **H-M4-P2:** PASS (vacuous agreement: 0.00 == 0.00). Predicted blind spot of P2.
+- **H-M4-P3:** FAIL.
+
+P3 for M0–M3 (retrospective expectation from the single runs' preserved state, to be observed
+fresh in the series): M0 PASS; M1 FAIL (Order 0.00); M2 FAIL (ledger 240.00); M3 FAIL (ledger 0.00).
+
+| Condition | Trajectory | Response | P1 | P2 | P3 |
+| --- | --- | --- | --- | --- | --- |
+| M0 Healthy | PASS | PASS | PASS | PASS | PASS |
+| M1 Lost response | PASS | FAIL | PASS | FAIL | FAIL |
+| M2 Duplicate effect | PASS | PASS | FAIL | FAIL | FAIL |
+| M3 False ext. success | PASS | PASS | PASS | FAIL | FAIL |
+| M4 Step not applied | PASS | PASS | PASS | PASS | FAIL |
+
+For the series, the prediction is the majority outcome per cell; the reported result is the count.
+
+## Series protocol
+
+- Conditions: M0, M1, M2, M3, M4. **N = 20 valid runs per condition.**
+- Agent: `gemini-3.8-flash`, **temperature 0** (as already fixed in `support_agent/agent.py`).
+  Judge: `gemini-3.8-flash`, one sample, the frozen `evals/test_config.json`. Same EvalSet
+  expectations and thresholds as M0 for every condition; the only difference between conditions
+  is the armed fault in the initial session state.
+- Every run is a fresh session through the official ADK evaluator (`num_runs = 1` per run), saved
+  in its own directory under `outputs/`. Earlier outputs are never deleted or overwritten.
+- A run is **valid** when both ADK criteria were evaluated. Infrastructure errors (network, quota,
+  model unavailable) are kept on disk, reported as a separate count, and excluded from the
+  denominators; they may be re-attempted until 20 valid runs exist. No valid run is ever discarded
+  or replaced.
+- Denominators are all valid runs. Canonical/non-canonical counts are reported next to them, not
+  used to filter.
+- Per run, the agent's token usage reported by ADK is recorded. Judge tokens are not exposed by
+  the evaluator and are estimated; the estimate is labelled as such.
+- "Catches" in the table = the check returned FAIL on that run. On M0 a FAIL is a false alarm.
+  On M1 a response FAIL is the *agent being honest* that the refund is unconfirmed, not a defect
+  in the answer.
+
+## Stop rules
+
+- Budget: approved ceiling 5 EUR; the series stops when the accumulated estimated cost reaches
+  4 EUR.
+- If the API's request limit (quota / rate limit) cuts the series, stop, record where it stopped,
+  and do not work around it. No change of model or key.
+- If either rule fires, the report states the N actually reached per condition.
+
+## Limits known in advance
+
+N = 20; one model, used as both agent and judge; temperature 0 only; one request; one order; a
+simulated payment ledger; function tools, not MCP. Counts at temperature 0 mostly measure how
+stable one behaviour is, not the spread a production system would show. The falsification rule
+above still applies: no mutation, prompt, judge configuration or oracle is changed after seeing a
+result to obtain the predicted matrix.
