@@ -202,3 +202,18 @@ def test_aggregate_counts_fail_verdicts_over_valid_runs(tmp_path):
 def test_aggregate_with_no_runs_writes_empty_outputs(tmp_path):
     assert agg.aggregate(tmp_path / "none", tmp_path / "results") == []
     assert (tmp_path / "results" / "series_table.md").exists()
+
+
+def test_plot_grid_and_png(tmp_path):
+    from scripts import plot_series
+    outputs, results = tmp_path / "outputs", tmp_path / "results"
+    write_run(outputs, "series-x-M0-a", "run-01", "M0")
+    write_run(outputs, "series-x-M4-b", "run-01", "M4")
+    agg.aggregate(outputs, results)
+    summary = plot_series.read_summary(results / "series_summary.csv")
+    labels, cells = plot_series.grid(summary)
+    assert labels == ["M0  Healthy control", "M4  Step not applied"]
+    assert cells == [[(0, 1)] * 5, [(0, 1), (0, 1), (0, 1), (0, 1), (1, 1)]]
+    pytest.importorskip("matplotlib")
+    png = plot_series.plot(summary, results / "chart.png")
+    assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
