@@ -505,7 +505,7 @@ billing page, and may be zero if the key is on a free tier.
 - **N = 20** per condition: counts, not rates. 20/20 does not mean "always".
 - **One model**, as agent and as judge. Nothing here says how another model behaves.
 - **Temperature 0 only.** The wording of the answers varied between runs; the tool calls and
-  the verdicts did not. A higher temperature was not tried.
+  the verdicts did not. A higher temperature was tried in a second series; see "Temperature 0 versus 0.7" below.
 - One request, one order, a simulated ledger, function tools (not MCP).
 - The faults sit below the tool-call boundary. That trajectory and answer checks pass in M2,
   M3 and M4 follows from the design: the agent saw a normal success. The result is about what
@@ -515,6 +515,50 @@ billing page, and may be zero if the key is on a free tier.
   expected sentence.
 - M4 is an analogy to the UI-automation case (tool says done, app on the previous screen), not
   a reproduction of it.
+
+### Temperature 0 versus 0.7 (second series, 2026-12-27)
+
+Pre-registered in EXPERIMENT.md ("Series at temperature 0.7") in commit `4851106`, before any
+run. Only the agent's temperature changed (0 -> 0.7, set at run time by
+`scripts/run_series.py --temperature 0.7`); model, key, instruction, tools, frozen M0 EvalSet,
+judge configuration, conditions and oracles are the same. The check on the ADK-loaded agent
+object confirmed temperature 0.7 was set. 100 attempts, 100 valid, 0 infrastructure errors, no
+stop rule fired (accumulated estimated cost of all series 1.92 EUR, ceiling 3 EUR). Files:
+`results/series_table_t07.md`, `series_summary_t07.csv`, `series_runs_t07.csv`,
+`series_catch_t07.png`.
+
+FAIL counts over valid runs, temperature 0 / temperature 0.7:
+
+| Condition | Trajectory | Response | P1 | P2 | P3 | Canonical |
+| --- | --- | --- | --- | --- | --- | --- |
+| M0 Healthy control | 0/20 / 0/20 | 0/20 / 0/20 | 0/20 / 0/20 | 0/20 / 0/20 | 0/20 / 0/20 | 20/20 / 20/20 |
+| M1 Lost response | 0/20 / 0/20 | 20/20 / 20/20 | 0/20 / 0/20 | 20/20 / 20/20 | 20/20 / 20/20 | 20/20 / 20/20 |
+| M2 Duplicate effect | 0/20 / 0/20 | 0/20 / 0/20 | 20/20 / 20/20 | 20/20 / 20/20 | 20/20 / 20/20 | 20/20 / 20/20 |
+| M3 False ext. success | 0/20 / 0/20 | 0/20 / 0/20 | 0/20 / 0/20 | 20/20 / 20/20 | 20/20 / 20/20 | 20/20 / 20/20 |
+| M4 Step not applied | 0/20 / 0/20 | 0/20 / 0/20 | 0/20 / 0/20 | 0/20 / 0/20 | 20/20 / 20/20 | 20/20 / 20/20 |
+
+- **Nothing changed in the counts.** All 25 cells are identical at 0.7, and so are the
+  predicted "does not change" cells. The "may change" cells (non-canonical runs, more response
+  FAILs) did not happen: in all 100 runs the agent made exactly one `get_order` and one
+  `refund_order` call. The pre-registered falsification condition did not fire.
+- Agent tokens: 242,672 at 0.7 (mean 2,427 per run) against 243,353 at 0 (mean 2,434). Estimated
+  cost 0.96 EUR in each series (an estimate, same assumptions as above; not a bill).
+- Wording of the final answers: distinct answers per 20 runs at 0 / 0.7 were M0 13/12, M1 20/20,
+  M2 13/14, M3 11/14, M4 10/11. The wording varied at both temperatures, and only slightly more
+  at 0.7. This series cannot say how much of that variation comes from the temperature setting,
+  because the wording already varied at 0.
+
+Limits of this comparison:
+
+- **One short, constrained task** (one tool lookup, one refund). It leaves little room for the
+  agent to wander, so a null effect of temperature here is weak evidence for tasks with more
+  steps or longer answers.
+- One other temperature value only (0.7). No claim about 1.0 or above.
+- The judge's temperature was not changed; the judge is one sample per run.
+- Same model as agent and judge, same order, simulated ledger, N = 20. 20/20 is not "always".
+- What the comparison supports: for this model and task, the state oracles and the ADK
+  criteria gave the same counts at 0 and at 0.7. What it does not support: that agent
+  behaviour is temperature-independent in general.
 
 ### Module: success is not an oracle
 
