@@ -11,6 +11,8 @@ import argparse
 import csv
 from pathlib import Path
 
+from scripts.aggregate_series import suffix_for
+
 ROOT = Path(__file__).resolve().parents[1]
 COLUMNS = [  # (summary field, column header, group)
     ("trajectory_fail", "Trajectory", "Standard agent evals"),
@@ -35,7 +37,8 @@ def grid(summary: list[dict]) -> tuple[list[str], list[list[tuple[int, int]]]]:
     return labels, cells
 
 
-def plot(summary: list[dict], output: Path, model: str = "gemini-3.8-flash") -> Path:
+def plot(summary: list[dict], output: Path, model: str = "gemini-3.8-flash",
+         temperature: float = 0) -> Path:
     import matplotlib
     matplotlib.use("Agg")
     from matplotlib.colors import LinearSegmentedColormap
@@ -78,7 +81,7 @@ def plot(summary: list[dict], output: Path, model: str = "gemini-3.8-flash") -> 
     fig.text(0.02, 0.905, "Runs where the check returned FAIL, out of valid runs per condition. "
              "M0 is healthy; M1 to M4 each inject one fault.", ha="left", fontsize=13,
              color=INK_SECONDARY)
-    fig.text(0.02, 0.025, f"{n_text} per condition, {model} as agent and judge, temperature 0, "
+    fig.text(0.02, 0.025, f"{n_text} per condition, {model} as agent and judge, agent temperature {temperature:g}, "
              "one request, simulated payment ledger. Counts, not general rates.",
              ha="left", fontsize=11, color=INK_SECONDARY)
     fig.subplots_adjust(left=0.30, right=0.98, top=0.86, bottom=0.08)
@@ -90,10 +93,15 @@ def plot(summary: list[dict], output: Path, model: str = "gemini-3.8-flash") -> 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--summary", type=Path, default=ROOT / "results" / "series_summary.csv")
-    parser.add_argument("--output", type=Path, default=ROOT / "results" / "series_catch.png")
+    parser.add_argument("--temperature", type=float, default=0.0,
+                        help="agent temperature of the series (selects the t07 files, and the label)")
+    parser.add_argument("--summary", type=Path)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    print(plot(read_summary(args.summary), args.output))
+    suffix = suffix_for(args.temperature)
+    summary_path = args.summary or ROOT / "results" / f"series_summary{suffix}.csv"
+    output = args.output or ROOT / "results" / f"series_catch{suffix}.png"
+    print(plot(read_summary(summary_path), output, temperature=args.temperature))
     return 0
 
 

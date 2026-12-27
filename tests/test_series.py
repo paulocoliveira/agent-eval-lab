@@ -236,3 +236,29 @@ def test_success_is_not_an_oracle_crosses_eval_verdict_with_the_world(tmp_path):
     text = module.render(rows)
     assert "| Both ADK criteria PASS | 0/2 | 2/2 |" in text
     assert '- 2/2: "Order ORDER-123 refunded 120.00 EUR."' in text
+
+
+def test_temperature_is_recorded_set_at_run_time_and_separates_the_aggregates(tmp_path):
+    from google.genai import types
+    from support_agent.agent import root_agent
+    original = root_agent.generate_content_config
+    try:
+        rs.set_agent_temperature(0.7)
+        assert root_agent.generate_content_config.temperature == 0.7
+    finally:
+        root_agent.generate_content_config = original
+    assert original.temperature == 0  # agent.py default untouched
+
+    outputs, results = tmp_path / "outputs", tmp_path / "results"
+    write_run(outputs, "series-a-M0-1", "run-01", "M0")           # old run, no temperature field
+    path = outputs / "series-b-M0-2" / "run-01"
+    write_run(outputs, "series-b-M0-2", "run-01", "M0")
+    report = json.loads((path / "result.json").read_text())
+    (path / "result.json").write_text(json.dumps({**report, "temperature": 0.7}))
+    t0 = agg.aggregate(outputs, results)
+    t07 = agg.aggregate(outputs, results, 0.7)
+    assert (t0[0]["attempts"], t07[0]["attempts"]) == (1, 1)
+    assert agg.suffix_for(0) == "" and agg.suffix_for(0.7) == "_t07"
+    assert (results / "series_table.md").exists() and (results / "series_table_t07.md").exists()
+    with (results / "series_runs_t07.csv").open() as stream:
+        assert [float(r["temperature"]) for r in csv.DictReader(stream)] == [0.7]

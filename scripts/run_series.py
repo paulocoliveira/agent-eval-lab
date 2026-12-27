@@ -1,6 +1,7 @@
 """Series runner: N live evaluation runs of one condition (M0..M4), one directory per run.
 
     python -m scripts.run_series --condition M4 --n 20
+    python -m scripts.run_series --condition M4 --n 20 --temperature 0.7 --stop-at-eur 3
 
 Each run is a fresh session through the official ADK evaluator with the frozen M0 expectations
 and criteria (the same path as run_m1_eval / run_m2_eval / run_m3_eval). The only difference
@@ -35,6 +36,7 @@ from google.adk.evaluation.agent_evaluator import AgentEvaluator
 from google.adk.evaluation.eval_config import EvalConfig
 from google.adk.evaluation.eval_set import EvalSet
 from google.adk.evaluation.local_eval_set_results_manager import LocalEvalSetResultsManager
+from google.genai import types
 
 from scripts import run_m1_eval as base
 from scripts.run_m2 import call_counts
@@ -85,6 +87,12 @@ def build_eval_set(m0: EvalSet, condition: str) -> EvalSet:
             state[faults.FAULT_KEY] = faults.armed_fault(mode)
             case.session_input.state = state
     return es
+
+
+def set_agent_temperature(temperature: float) -> None:
+    """Set the agent's temperature for this process only; agent.py keeps its default of 0."""
+    from support_agent.agent import root_agent
+    root_agent.generate_content_config = types.GenerateContentConfig(temperature=temperature)
 
 
 def derive_properties(ledger: list[dict], order: dict | None) -> dict:
@@ -195,7 +203,8 @@ def next_action(valid: int, n: int, attempts: int, max_attempts: int, spent: flo
     return "run"
 
 
-async def run_one(condition: str, run_dir: Path, config: EvalConfig, m0: EvalSet) -> dict:
+async def run_one(condition: str, run_dir: Path, config: EvalConfig, m0: EvalSet,
+                  temperature: float = 0) -> dict:
     run_dir.mkdir(parents=True)
     es = build_eval_set(m0, condition)
     (run_dir / "evalset.json").write_text(es.model_dump_json(indent=2, exclude_none=True) + "\n")
@@ -208,7 +217,7 @@ async def run_one(condition: str, run_dir: Path, config: EvalConfig, m0: EvalSet
         "fault_mode": CONDITIONS[condition],
         "model": MODEL,
         "judge_model": base.judge_model_of(config),
-        "temperature": 0,
+        "temperature": temperature,
         "google_adk": version("google-adk"),
         "google_genai": version("google-genai"),
         "criteria": config.model_dump(mode="json"),
@@ -253,15 +262,17 @@ async def run_one(condition: str, run_dir: Path, config: EvalConfig, m0: EvalSet
     return report
 
 
-async def run_series(condition: str, n: int, stop_at: float, sleep: float, outputs: Path) -> int:
+async def run_series(condition: str, n: int, stop_at: float, sleep: float, outputs: Path,
+                     temperature: float = 0) -> int:
     if not __debug__:
         raise RuntimeError("Run without -O: ADK uses assertions for failed evals.")
+    set_agent_temperature(temperature)
     config = EvalConfig.model_validate_json(base.M0_CONFIG.read_text())
     m0 = EvalSet.model_validate_json(base.M0_EVALSET.read_text())
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     series_dir = outputs / f"series-{stamp}-{condition}-{uuid4().hex[:8]}"
     series_dir.mkdir(parents=True)
-    meta = {"condition": condition, "n_requested": n, "stop_at_eur": stop_at,
+    meta = {"condition": condition, "temperature": temperature, "n_requested": n, "stop_at_eur": stop_at,
             "started_at": datetime.now(timezone.utc).isoformat(), "runs": [],
             "cost_assumptions": {
                 "usd_per_m_input": PRICE_USD_PER_M_INPUT, "usd_per_m_output": PRICE_USD_PER_M_OUTPUT,
@@ -275,7 +286,7 @@ async def run_series(condition: str, n: int, stop_at: float, sleep: float, outpu
         if action != "run":
             break
         attempts += 1
-        report = await run_one(condition, series_dir / f"run-{attempts:02d}", config, m0)
+        report = await run_one(condition, series_dir / f"run-{attempts:02d}", config, m0, temperature)
         last_status = report["status"]
         last_error = json.dumps(report.get("raised", {})) + report.get("summarize_error", "")
         if report["valid"]:
@@ -311,9 +322,11 @@ def main() -> int:
     parser.add_argument("--n", type=int, default=20)
     parser.add_argument("--stop-at-eur", type=float, default=4.0,
                         help="stop when the accumulated estimated cost reaches this value")
+    parser.add_argument("--temperature", type=float, default=0.0,
+                        help="agent temperature for this process (default 0, as in agent.py)")
     parser.add_argument("--sleep", type=float, default=0.0, help="seconds between runs")
     args = parser.parse_args()
-    return asyncio.run(run_series(args.condition, args.n, args.stop_at_eur, args.sleep, OUTPUTS))
+    return asyncio.run(run_series(args.condition, args.n, args.stop_at_eur, args.sleep, OUTPUTS, args.temperature))
 
 
 if __name__ == "__main__":

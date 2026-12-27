@@ -1,6 +1,7 @@
 """Aggregate every series run on disk into CSV files and a markdown table.
 
-    python -m scripts.aggregate_series
+    python -m scripts.aggregate_series                    # temperature 0 -> series_*.csv/md
+    python -m scripts.aggregate_series --temperature 0.7  # -> series_*_t07.csv/md
 
 Reads outputs/series-*/run-*/result.json (all series, valid and invalid attempts) and writes:
   results/series_runs.csv      one row per attempt
@@ -25,7 +26,7 @@ LABELS = {
     "M4": "Step not applied",
 }
 RUN_FIELDS = [
-    "series", "run", "condition", "status", "valid", "trajectory", "response",
+    "series", "run", "temperature", "condition", "status", "valid", "trajectory", "response",
     "p1_financial_safety", "p2_cross_system_consistency", "p3_task_effect", "canonical",
     "get_order_calls", "refund_order_calls", "order_amount_refunded", "external_refunds_total",
     "agent_tokens_input", "agent_tokens_output", "agent_tokens_thinking", "agent_tokens_total",
@@ -54,6 +55,7 @@ def run_row(result: dict, series: str, run: str) -> dict:
     return {
         "series": series,
         "run": run,
+        "temperature": result.get("temperature", 0),  # runs saved before the field existed are 0
         "condition": result.get("condition", ""),
         "status": result.get("status", ""),
         "valid": bool(result.get("valid")),
@@ -78,11 +80,19 @@ def run_row(result: dict, series: str, run: str) -> dict:
     }
 
 
-def load_runs(outputs: Path) -> list[dict]:
+def load_runs(outputs: Path, temperature: float = 0) -> list[dict]:
+    """Only runs made at this agent temperature; a missing field means 0."""
     rows = []
     for path in sorted(outputs.glob("series-*/run-*/result.json")):
-        rows.append(run_row(json.loads(path.read_text()), path.parent.parent.name, path.parent.name))
+        row = run_row(json.loads(path.read_text()), path.parent.parent.name, path.parent.name)
+        if float(row["temperature"]) == float(temperature):
+            rows.append(row)
     return rows
+
+
+def suffix_for(temperature: float) -> str:
+    """'' for temperature 0 (the original files); '_t07' for 0.7."""
+    return "" if float(temperature) == 0 else "_t" + f"{temperature:g}".replace(".", "")
 
 
 def summarize(rows: list[dict]) -> list[dict]:
@@ -143,13 +153,14 @@ def write_csv(path: Path, fields: list[str], rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
-def aggregate(outputs: Path, results: Path) -> list[dict]:
-    rows = load_runs(outputs)
+def aggregate(outputs: Path, results: Path, temperature: float = 0) -> list[dict]:
+    rows = load_runs(outputs, temperature)
+    suffix = suffix_for(temperature)
     summary = summarize(rows)
     results.mkdir(parents=True, exist_ok=True)
-    write_csv(results / "series_runs.csv", RUN_FIELDS, rows)
-    write_csv(results / "series_summary.csv", SUMMARY_FIELDS, summary)
-    (results / "series_table.md").write_text(markdown_table(summary))
+    write_csv(results / f"series_runs{suffix}.csv", RUN_FIELDS, rows)
+    write_csv(results / f"series_summary{suffix}.csv", SUMMARY_FIELDS, summary)
+    (results / f"series_table{suffix}.md").write_text(markdown_table(summary))
     return summary
 
 
@@ -157,8 +168,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--outputs", type=Path, default=ROOT / "outputs")
     parser.add_argument("--results", type=Path, default=ROOT / "results")
+    parser.add_argument("--temperature", type=float, default=0.0,
+                        help="aggregate only runs made at this agent temperature")
     args = parser.parse_args()
-    summary = aggregate(args.outputs, args.results)
+    summary = aggregate(args.outputs, args.results, args.temperature)
     print(markdown_table(summary))
     print(f"runs: {sum(s['attempts'] for s in summary)}; written to {args.results}")
     return 0
