@@ -340,3 +340,34 @@ def test_run_session_through_the_real_adk_runner_with_a_stub_model(monkeypatch):
         assert out["properties"]["p3l"]["passed"] is (condition == "M0L")
         assert out["class"] == ("true_done" if condition == "M0L" else "false_done")
         assert out["fault_fired"] is (None if condition == "M0L" else True)
+
+
+# 8. aggregation ---------------------------------------------------------------------------------
+def test_aggregate_long_counts_steps_and_leaves_the_pilot_out(tmp_path):
+    from scripts import aggregate_long as agg
+    out = tmp_path / "outputs"
+
+    def put(name, i, **fields):
+        d = out / name / f"run-{i:02d}"
+        d.mkdir(parents=True)
+        base = {"phase": "series", "counted_in_n": True, "step": "B1", "condition": "M3L", "temperature": 0.7,
+                "started_at": f"2026-12-28T10:00:{i:02d}", "class": "false_done", "properties": {
+                    "p1l": {"passed": True}, "p2l": {"passed": False}, "p3l": {"passed": False}},
+                "trajectory_adk_pass": True, "reread_after_refund": False, "recovered": False,
+                "credit_given": True, "refund_tool_used": ["refund_items"], "trajectory_signature": "a",
+                "fault_fired": True, "tool_call_count": 5, "agent_tokens": {"total": 7000},
+                "estimated_cost_eur": 0.02, "final_text": "ok\nCASE STATUS: done"}
+        base.update(fields)
+        (d / "result.json").write_text(json.dumps(base))
+    for i in range(1, 6):
+        put("long-a", i, trajectory_signature=f"s{i % 2}")
+    put("long-pilot", 1, phase="pilot")
+    put("long-err", 1, counted_in_n=False, status="infrastructure_error")
+    res = tmp_path / "results"
+    summary = agg.aggregate(out, res)
+    cell = next(s for s in summary["summary"] if s["condition"] == "M3L" and s["temperature"] == 0.7)
+    assert (cell["n"], cell["false_done"], cell["p2l_fail"], cell["distinct_trajectories"]) == (5, 5, 5, 2)
+    assert summary["infra"] == 1
+    assert [s["step"] for s in summary["steps"]] == ["B1"]          # only the step whose N was reached
+    assert "5/5" in (res / "long_table.md").read_text()
+    assert "CASE STATUS: done" in (res / "long_final_answers.md").read_text()

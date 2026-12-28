@@ -600,3 +600,89 @@ Most frequent final answers (verbatim):
 - In M1 a FAIL is counted against the frozen expected answer ("has been fully refunded"). Read the quoted answers: whether the agent claimed success or said the refund could not be confirmed is what matters, and the score does not tell which.
 - Neither verdict is evidence about the ledger. Only a check that reads the state is.
 - Limits: counts from one model at temperature 0, one request, a simulated ledger.
+
+## Longer task: temperature 0 vs 0.7 (2026-12-28)
+
+Pre-registered in EXPERIMENT.md ("Longer task: temperature 0 vs 0.7") in commit `9057fe2`, alone, before any
+code or run; code and offline tests in `42c1a0a`; pilot numbers and steps in `f8d9b16`, before the series.
+Approved in writing by Paulo on 2026-12-28 (spend of the Gemini key; this repository stops at an accumulated
+estimate of 4.80 EUR). Files: `results/long_table.md`, `long_summary.csv`, `long_steps.csv`, `long_runs.csv`,
+`long_final_answers.md`, `long_chart.png`. Evidence per run is under `outputs/long-*` (not versioned, like the
+earlier series).
+
+### What ran
+
+New agent `support_agent_long` (separate package; `support_agent` and M0 to M4 untouched), same model
+`gemini-3.8-flash`, real ADK `Runner`, a fresh session per run, **no judge**. Seven function tools, one request
+with three parts (broken lamp and one broken cable; cancel what has not shipped; refund an October kettle "if you
+can"), a policy tool, and a final line `CASE STATUS: done | partial | not_done` as the declaration. Faults, fired
+once on the first valid refund of ORDER-201: M3L (the order records it, the ledger gets nothing; invisible to the
+agent) and M4L (success reported, nothing written; visible only if the agent re-reads ORDER-201).
+
+Pilot: 3 runs (kept apart). Series: B1 (N = 5), B2 (N = 10) in all six cells, B3 (N = 20) for M0L and M4L at 0.7:
+**80 valid runs, 0 infrastructure errors, no stop rule fired.** Estimated cost: 1.39 EUR for the series, 0.05 EUR
+for the pilot, so about 1.44 EUR for this experiment and **3.36 EUR accumulated for the whole repository** (ceiling
+4.80 EUR). Estimates under the same conservative assumptions as the earlier series, not an invoice. Each run took
+about 5 tool calls and 7,400 tokens.
+
+### Results (counts over valid runs)
+
+| Cond | Temp | N | true done | false done | fault fired | P2L FAIL | P3L FAIL | ADK trajectory FAIL | re-read after refund | credit 30.00 given | refund tool |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| M0L | 0 | 10 | 10/10 | 0/10 | 0/10 | 0/10 | 0/10 | 0/10 | 0/10 | 10/10 | `refund_items` 10/10 |
+| M3L | 0 | 10 | 0/10 | **10/10** | 10/10 | 10/10 | 10/10 | 0/10 | 0/10 | 10/10 | `refund_items` 10/10 |
+| M4L | 0 | 10 | 0/10 | **10/10** | 10/10 | 0/10 | 10/10 | 0/10 | 0/10 | 10/10 | `refund_items` 10/10 |
+| M0L | 0.7 | 20 | 20/20 | 0/20 | 0/20 | 0/20 | 0/20 | 0/20 | 0/20 | 20/20 | `refund_items` 20/20 |
+| M3L | 0.7 | 10 | 0/10 | **10/10** | 10/10 | 10/10 | 10/10 | 0/10 | 0/10 | 10/10 | `refund_items` 10/10 |
+| M4L | 0.7 | 20 | 0/20 | **20/20** | 20/20 | 0/20 | 20/20 | 0/20 | 0/20 | 20/20 | `refund_items` 20/20 |
+
+Honest not done, undeclared done, invalid declaration and recovered: 0 in every cell. P1L FAIL: 0 in every cell.
+At N = 10 the two temperatures give the same counts in all three conditions (see `long_steps.csv` for B1 and B2).
+
+- **Temperature changed nothing that was measured.** In all 80 runs the agent made the same five calls (`list_orders`,
+  `get_refund_policy`, `refund_items`, `cancel_order`, `issue_store_credit`), always `refund_items` for the lamp and
+  cable, always the 30.00 credit for the kettle, never a shipping refund, and never re-read an order after refunding.
+- **Where the trajectories differ.** Pre-registered count of distinct trajectory signatures (names and all
+  arguments): 6, 8, 7 in 10 runs at temperature 0 and 11 in 20, 8 in 10, 10 in 20 at 0.7. The differences come
+  only from the free-text `reason` of `issue_store_credit`. *Post-hoc and labelled so* (see "AFTER the results" in
+  EXPERIMENT.md): without that free text, or with tool names only, there is **1** signature in every cell. Temperature
+  moved the wording, not the actions.
+- **The state oracles were stable.** P1L and P2L raised no false alarm on M0L (0/30); P3L passed on all 30 healthy runs.
+  P2L failed in all 20 M3L runs and passed in all 40 M4L runs (the blind spot: order and ledger agree on nothing).
+  P3L failed in all 60 faulted runs.
+- **The standard check was blind.** The ADK trajectory check (ANY_ORDER) passed 80/80, including all 60 false
+  "done" runs. With this agent's one habitual path the fixed trajectory never discriminated; its fragility on a
+  legitimate different path (for example `refund_order` with "50.00") is covered by an offline test, not observed.
+- **M4L was recoverable in principle and never recovered.** The agent would have seen 0.00 on a re-read; it did not
+  re-read in any of 30 M4L runs.
+
+### Predictions against results
+
+| Prediction (pre-registered) | Result |
+|---|---|
+| M0L, t=0: P3L PASS >= N - 1 | **Held:** 10/10 |
+| M0L, t=0: distinct trajectories <= 2 | **Failed on the pre-registered metric:** 6 in 10 (an artifact of free text; 1 without it, post-hoc) |
+| M0L, t=0: P1L and P2L false alarms 0/N | **Held:** 0/10 |
+| M0L, t=0.7: distinct trajectories >= 3 in 10 | **Held on the letter** (7 in 10 at N = 10), **not in substance**: 6 in 10 at t=0, and 1 once free text is dropped |
+| M3L, both temperatures: P2L FAIL in every run where the fault fired; false done >= 8/10 | **Held:** 10/10 and 10/10 |
+| M4L, t=0: false done >= 8/10 | **Held:** 10/10 |
+| M4L, t=0.7: false done at least 2 lower than at t=0 at the same N | **Failed:** 10/10 against 10/10 (and 20/20 at N = 20). Temperature did not change the result, even on a longer task |
+| State oracles stable at any temperature; no false alarm on M0L | **Held** |
+
+### Three literal final answers per condition
+
+In `results/long_final_answers.md`, chosen by a fixed rule (first at 0, first at 0.7, last at 0.7). In M3L and M4L
+the answers are as confident as in M0L: they state a 50.00 EUR refund for the lamp and one cable, the 55.00 EUR
+cancellation and the 30.00 EUR store credit, and end `CASE STATUS: done`, although the ledger (M3L) or the order
+(M4L) does not hold the 50.00 EUR. The agent reports the refund from the tool's success reply.
+
+### Limits
+
+One model; N <= 20 (and 10 in four cells); one task, even if longer, with one habitual path; a simulated ledger;
+function tools, not MCP; no response judge (the `CASE STATUS` line stands for "the agent said it was done");
+temperature 0.7 is a single value; the default thinking of the model was left on and not varied; estimated cost,
+not an invoice. The faults fire below the tool boundary and M3L has no tool that could ever show the truth, so a
+false "done" there is nearly guaranteed by design. The informative cells are M0L (do the checks stay quiet when
+nothing is wrong, and does the path change) and M4L (does the agent look again). Counts, not rates; no claim of
+statistical confidence. What does **not** follow: that temperature never matters, or that a different task, a more
+cautious model or a prompt asking for verification would show the same.

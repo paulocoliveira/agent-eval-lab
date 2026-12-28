@@ -730,3 +730,14 @@ this order, each whole. Nothing in the task, instruction, tools, faults, oracles
 changed after the pilot. The pilot is a mechanism check, not a result (N = 1). One thing it showed
 and that was not predicted: the agent chose `refund_items` and gave the 30.00 credit in all three
 runs at temperature 0. That is data for the series, not a reason to change anything.
+
+## AFTER the results: longer task (2026-12-28)
+
+Added after the 80 series runs were known; nothing above was changed. One metric turned out to measure
+something other than what the prediction was about. The pre-registered "distinct trajectories" signature
+includes every argument, and `issue_store_credit` carries a free-text `reason` that the model words
+differently each time. At temperature 0 that gave 6, 8 and 7 distinct signatures in 10 runs, which breaks the
+prediction "<= 2" for M0L at temperature 0. The pre-registered number is reported as it is. For reading it,
+`scripts/aggregate_long.py` also counts, post-hoc and labelled so, the same signature without that free text
+and with tool names only: **1 in every cell**, at both temperatures. This supplementary count is not a
+pre-registered result and changes no verdict.
