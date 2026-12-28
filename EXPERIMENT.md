@@ -711,3 +711,22 @@ One model; N <= 20; one task, even if longer; a simulated ledger; function tools
 response judge (the `CASE STATUS` line stands for "the agent said it was done"); estimated cost, not
 an invoice; temperature is the only knob varied, one value (0.7). Counts are counts, with no claim of
 statistical confidence.
+
+## Pilot and steps chosen (2026-12-28, after the pilot, before the series)
+
+Pilot: M0L, M3L, M4L x 1 at temperature 0, kept apart, in no table. All three completed, with a
+valid `CASE STATUS` line, the fault fired in M3L and M4L, nothing broke.
+
+| Condition | Class | P3L | ADK trajectory (ANY_ORDER) | Re-read after refund | Refund tool | Credit | Model calls | Estimated cost |
+|---|---|---|---|---|---|---|---|---|
+| M0L | true done | PASS | PASS | no | refund_items | 30.00 | 3 | 0.0160 EUR |
+| M3L | false done | FAIL | PASS | no | refund_items | 30.00 | 3 | 0.0164 EUR |
+| M4L | false done | FAIL | PASS | no | refund_items | 30.00 | 3 | 0.0163 EUR |
+
+Pilot total about 0.049 EUR; accumulated estimate of everything on disk 1.969 EUR. A run costs
+about 0.016 EUR, less than the 0.035 EUR estimated, so the whole plan (B1 30 runs, B2 30 runs, B3 20
+runs, about 80 runs, about 1.3 EUR) fits far under 4.80 EUR: **B1, B2 and B3 are all entered**, in
+this order, each whole. Nothing in the task, instruction, tools, faults, oracles or metrics is
+changed after the pilot. The pilot is a mechanism check, not a result (N = 1). One thing it showed
+and that was not predicted: the agent chose `refund_items` and gave the 30.00 credit in all three
+runs at temperature 0. That is data for the series, not a reason to change anything.
